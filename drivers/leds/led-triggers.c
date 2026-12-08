@@ -18,7 +18,11 @@
 #include <linux/slab.h>
 #include <linux/mm.h>
 #include "leds.h"
-//测试
+/*
+触发器定义了LED的行为模式，根据系统事件或状态自动控制LED。常见的触发器包括定时器触发、心跳触发等。触发器通过内核中的钩子函数与系统其他部分互动。
+
+
+*/
 /*
  * Nests outside led_cdev->trigger_lock
  */

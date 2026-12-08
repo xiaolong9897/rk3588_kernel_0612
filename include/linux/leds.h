@@ -31,10 +31,10 @@ struct platform_device;
 
 /* This is obsolete/useless. We now support variable maximum brightness. */
 enum led_brightness {
-	LED_OFF		= 0,
-	LED_ON		= 1,
-	LED_HALF	= 127,
-	LED_FULL	= 255,
+	LED_OFF		= 0, //关
+	LED_ON		= 1, //开
+	LED_HALF	= 127, //半亮
+	LED_FULL	= 255, // 全亮
 };
 
 enum led_default_state {
@@ -89,11 +89,11 @@ struct led_hw_trigger_type {
 };
 
 struct led_classdev {
-	const char		*name;
-	unsigned int brightness;
-	unsigned int max_brightness;
-	unsigned int color;
-	int			 flags;
+	const char		*name;//设备名
+	unsigned int brightness; //亮度
+	unsigned int max_brightness; //最大亮度
+	unsigned int color; //颜色
+	int			 flags; //标志
 
 	/* Lower 16 bits reflect status */
 #define LED_SUSPENDED		BIT(0)
@@ -661,36 +661,43 @@ struct led_properties {
 	bool		func_enum_present;
 	const char	*label;
 };
+//如果平台有硬件闪烁能力（比如某个 GPIO 能由硬件自动 toggle），就提供这个回调，驱动会用硬件闪烁代替软件定时器闪烁。为 NULL 时只能用软件闪烁
+typedef int (*gpio_blink_set_t)(struct gpio_desc *desc, int state,unsigned long *delay_on,unsigned long *delay_off);
 
-typedef int (*gpio_blink_set_t)(struct gpio_desc *desc, int state,
-				unsigned long *delay_on,
-				unsigned long *delay_off);
+
 
 /* For the leds-gpio driver */
 struct gpio_led {
-	const char *name;
-	const char *default_trigger;
-	unsigned 	gpio;
-	unsigned	active_low : 1;
-	unsigned	retain_state_suspended : 1;
-	unsigned	panic_indicator : 1;
-	unsigned	default_state : 2;
-	unsigned	retain_state_shutdown : 1;
+	const char *name; //LED 名字
+	const char *default_trigger; //默认触发器名
+	unsigned 	gpio; //旧式 GPIO 编号 接口用这个字段传 GPIO 号；新代码改用下面的 gpiod
+	unsigned	active_low : 1; //低电平有效标志
+	unsigned	retain_state_suspended : 1; //挂起（suspend）时是否保持 LED 状态。置 1 则系统休眠时 LED 维持原状态，否则按默认策略处理（通常熄灭）。
+	unsigned	panic_indicator : 1;//是否为内核 panic 指示 LED。置 1 时注册的 led_classdev 会带 LED_PANIC_INDICATOR 标志，内核 panic 时会特意点亮/闪烁它，用于故障指示。
+	unsigned	default_state : 2; //初始状态
+	unsigned	retain_state_shutdown : 1;//关机（shutdown）时是否保持 LED 状态。置 1 则系统关机流程中不主动改 LED，否则可能被熄灭
 	/* default_state should be one of LEDS_GPIO_DEFSTATE_(ON|OFF|KEEP) */
 	struct gpio_desc *gpiod;
+	/*
+	新式 GPIO 描述符指针。通过 devm_gpiod_get() / devm_gpiod_get_optional() 或设备树 <&gpio1 10 GPIO_ACTIVE_LOW>
+	解析得到，封装了 GPIO 号、方向、有效电平、设备归属等信息，比裸 unsigned gpio 更安全、支持 devm 自动释放。新代码优先用这个，
+	gpio 字段仅作兼容
+
+	*/
 };
 #define LEDS_GPIO_DEFSTATE_OFF		LEDS_DEFSTATE_OFF
 #define LEDS_GPIO_DEFSTATE_ON		LEDS_DEFSTATE_ON
 #define LEDS_GPIO_DEFSTATE_KEEP		LEDS_DEFSTATE_KEEP
 
 struct gpio_led_platform_data {
-	int 		num_leds;
-	const struct gpio_led *leds;
+	int 		num_leds; //LED 数量
+	const struct gpio_led *leds; //指向 LED 描述符数组的指针，每个 struct gpio_led 描述一个 LED（GPIO 编号、名字、默认状态、触发器等）。驱动会遍历这个数组，为每个 LED 注册一个 led_classdev
+
 
 #define GPIO_LED_NO_BLINK_LOW	0	/* No blink GPIO state low */
 #define GPIO_LED_NO_BLINK_HIGH	1	/* No blink GPIO state high */
 #define GPIO_LED_BLINK		2	/* Please, blink */
-	gpio_blink_set_t	gpio_blink_set;
+	gpio_blink_set_t	gpio_blink_set; //可选的硬件闪烁回调
 };
 
 #ifdef CONFIG_LEDS_GPIO_REGISTER

@@ -6,6 +6,13 @@
  * Copyright (C) 2005-2007 Richard Purdie <rpurdie@openedhand.com>
  */
 
+/*
+LED类驱动是LED子系统的核心组件，定义了LED设备的通用接口和基本操作。它通过sysfs接口向用户空间暴露控制LED设备的文件，并提供对这些文件进行操作的方法。
+
+创建和管理LED设备节点
+提供统一的接口以便LED设备驱动程序注册和使用
+*/ 
+
 #include <linux/ctype.h>
 #include <linux/device.h>
 #include <linux/err.h>
@@ -93,7 +100,7 @@ static const struct attribute_group led_trigger_group = {
 	.bin_attrs = led_trigger_bin_attrs,
 };
 #endif
-
+//定义了 LED 设备类默认会暴露给用户空间的属性
 static struct attribute *led_class_attrs[] = {
 	&dev_attr_brightness.attr,
 	&dev_attr_max_brightness.attr,

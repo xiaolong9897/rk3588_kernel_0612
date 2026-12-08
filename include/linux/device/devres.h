@@ -47,6 +47,7 @@ void * __alloc_size(2)
 devm_kmalloc(struct device *dev, size_t size, gfp_t gfp);
 void * __must_check __realloc_size(3)
 devm_krealloc(struct device *dev, void *ptr, size_t size, gfp_t gfp);
+// 分配 + 清零 + 设备生命周期自动释放
 static inline void *devm_kzalloc(struct device *dev, size_t size, gfp_t gfp)
 {
 	return devm_kmalloc(dev, size, gfp | __GFP_ZERO);

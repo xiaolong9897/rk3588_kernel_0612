@@ -21,21 +21,21 @@ struct property_entry;
 struct platform_device_id;
 
 struct platform_device {
-	const char	*name;
-	int		id;
-	bool		id_auto;
-	struct device	dev;
-	u64		platform_dma_mask;
-	struct device_dma_parameters dma_parms;
-	u32		num_resources;
-	struct resource	*resource;
+	const char	*name;//设备名称
+	int		id;//设备实例编号
+	bool		id_auto;//ID 自动分配标志。设为 true 时，内核会自动为设备分配一个唯一的实例 ID，通常在使用设备树时无需关心此字段。
+	struct device	dev; //通用设备结构体 
+	u64		platform_dma_mask; //DMA 地址掩码。用于限定设备可访问的 DMA 地址范围（例如 32 位或 64 位掩码）。
+	struct device_dma_parameters dma_parms; //DMA 参数。用于描述设备对 DMA 操作的特殊约束（如段大小限制）。
+	u32		num_resources;  //资源数组中的资源数量。配合 resource 指针使用。
+	struct resource	*resource; //指向硬件资源数组的指针
 
-	const struct platform_device_id	*id_entry;
+	const struct platform_device_id	*id_entry;//指向 ID 匹配表条目的指针。当驱动通过 platform_device_id 表进行匹配时，内核会将匹配到的条目指针存入此字段，供驱动在 probe 中获取具体设备类型信息
 	/*
 	 * Driver name to force a match.  Do not set directly, because core
 	 * frees it.  Use driver_set_override() to set or clear it.
 	 */
-	const char *driver_override;
+	const char *driver_override;//多功能设备（MFD）单元指针。当此平台设备是由 MFD 父设备创建的子设备时，指向对应的单元描述符
 
 	/* MFD cell pointer */
 	struct mfd_cell *mfd_cell;

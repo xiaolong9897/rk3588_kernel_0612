@@ -38,6 +38,7 @@
  * - detects multi-task circular deadlocks and prints out all affected
  *   locks and tasks (and only those tasks)
  */
+//这是 Linux 内核里互斥锁（mutex）的底层结构体定义（在 include/linux/mutex.h）
 struct mutex {
 	atomic_long_t		owner;
 	raw_spinlock_t		wait_lock;

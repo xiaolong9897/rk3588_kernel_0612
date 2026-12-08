@@ -31,14 +31,12 @@ struct gpio_led_data {
 	gpio_blink_set_t platform_gpio_blink_set;
 };
 
-static inline struct gpio_led_data *
-			cdev_to_gpio_led_data(struct led_classdev *led_cdev)
+static inline struct gpio_led_data *cdev_to_gpio_led_data(struct led_classdev *led_cdev)
 {
 	return container_of(led_cdev, struct gpio_led_data, cdev);
 }
 
-static void gpio_led_set(struct led_classdev *led_cdev,
-	enum led_brightness value)
+static void gpio_led_set(struct led_classdev *led_cdev,enum led_brightness value)
 {
 	struct gpio_led_data *led_dat = cdev_to_gpio_led_data(led_cdev);
 	int level;
@@ -48,11 +46,12 @@ static void gpio_led_set(struct led_classdev *led_cdev,
 	else
 		level = 1;
 
-	if (led_dat->blinking) {
-		led_dat->platform_gpio_blink_set(led_dat->gpiod, level,
-						 NULL, NULL);
+	if (led_dat->blinking) 
+	{
+		led_dat->platform_gpio_blink_set(led_dat->gpiod, level,NULL, NULL);
 		led_dat->blinking = 0;
-	} else {
+	} 
+	else {
 		if (led_dat->can_sleep)
 			gpiod_set_value_cansleep(led_dat->gpiod, level);
 		else
@@ -206,6 +205,18 @@ static struct gpio_leds_priv *gpio_leds_create(struct device *dev)
 	return priv;
 }
 
+/*
+	leds: leds {
+		compatible = "gpio-leds";//设备名
+		work_led: work {
+			gpios = <&gpio1 RK_PA3 GPIO_ACTIVE_HIGH>;   //使用的GPIO 1 A3 引脚
+			linux,default-trigger = "heartbeat";		//默认触发器为心跳触发器
+		};
+	};
+*/
+
+
+
 static const struct of_device_id of_gpio_leds_match[] = {
 	{ .compatible = "gpio-leds", },
 	{},
@@ -213,8 +224,7 @@ static const struct of_device_id of_gpio_leds_match[] = {
 
 MODULE_DEVICE_TABLE(of, of_gpio_leds_match);
 
-static struct gpio_desc *gpio_led_get_gpiod(struct device *dev, int idx,
-					    const struct gpio_led *template)
+static struct gpio_desc *gpio_led_get_gpiod(struct device *dev, int idx,const struct gpio_led *template)
 {
 	struct gpio_desc *gpiod;
 	unsigned long flags = GPIOF_OUT_INIT_LOW;
@@ -266,7 +276,8 @@ static int gpio_led_probe(struct platform_device *pdev)
 	struct gpio_leds_priv *priv;
 	int i, ret;
 
-	if (pdata && pdata->num_leds) {
+	if (pdata && pdata->num_leds) //先判断 pdata 是否为空，非空才去解引用 pdata->num_leds，再判断 LED 数量是否非零
+	{
 		priv = devm_kzalloc(dev, struct_size(priv, leds, pdata->num_leds), GFP_KERNEL);
 		if (!priv)
 			return -ENOMEM;

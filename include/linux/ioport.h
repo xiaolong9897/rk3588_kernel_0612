@@ -18,13 +18,32 @@
  * Resources are tree-like, allowing
  * nesting etc..
  */
+//这是 Linux 内核里描述硬件资源的核心结构体
 struct resource {
-	resource_size_t start;
-	resource_size_t end;
-	const char *name;
-	unsigned long flags;
-	unsigned long desc;
-	struct resource *parent, *sibling, *child;
+	resource_size_t start;  //资源起始地址
+	resource_size_t end;    //资源结束地址
+	const char *name;       //资源名字
+	unsigned long flags;    //资源类型 + 属性标志，最关键。 高位是属性 低 8 位是类型
+	/*
+	//属性						含义
+	IORESOURCE_BUSY：			已被占用（request_region 后置位）；
+	IORESOURCE_DISABLED：		资源当前被禁用；
+	IORESOURCE_UNSET：			未设置（start/end 无意义）；
+	IORESOURCE_EXCLUSIVE：		独占；
+	IORESOURCE_MEM_64：			64 位内存资源。
+ 
+	类型			 			 含义
+	IORESOURCE_MEM				内存映射地址空间
+	IORESOURCE_IO				端口 IO 空间（x86 的 in/out）
+	IORESOURCE_IRQ				中断号
+	IORESOURCE_DMA				DMA 通道
+	IORESOURCE_BUS				总线号
+	*/
+
+
+
+	unsigned long desc; //描述字段 用于存资源的额外描述信息 如 IORESOURCE_MEM_* 子类型
+	struct resource *parent, *sibling, *child;//父资源 同级的下一个资源（兄弟链表） 第一个子资源
 };
 
 /*

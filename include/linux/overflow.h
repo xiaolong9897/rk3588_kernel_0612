@@ -367,6 +367,8 @@ static inline size_t __must_check size_sub(size_t minuend, size_t subtrahend)
  *
  * Return: number of bytes needed or SIZE_MAX on overflow.
  */
+
+ //sizeof(*p) + count * sizeof(member)
 #define struct_size(p, member, count)					\
 	__builtin_choose_expr(__is_constexpr(count),			\
 		sizeof(*(p)) + flex_array_size(p, member, count),	\

@@ -613,10 +613,8 @@ struct device {
 	const struct bus_type	*bus;	/* type of bus device is on */
 	struct device_driver *driver;	/* which driver has allocated this
 					   device */
-	void		*platform_data;	/* Platform specific data, device
-					   core doesn't touch it */
-	void		*driver_data;	/* Driver data, set and get with
-					   dev_set_drvdata/dev_get_drvdata */
+	void		*platform_data; //平台私有数据的通用指针 /* Platform specific data, device core doesn't touch it */
+	void		*driver_data;	/* Driver data, set and get with  dev_set_drvdata/dev_get_drvdata */
 	struct mutex		mutex;	/* mutex to synchronize calls to
 					 * its driver.
 					 */

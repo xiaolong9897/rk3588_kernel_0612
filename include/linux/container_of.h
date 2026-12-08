@@ -15,6 +15,7 @@
  *
  * WARNING: any const qualifier of @ptr is lost.
  */
+//已知结构体里某个成员的指针，反推出整个结构体的指针。
 #define container_of(ptr, type, member) ({				\
 	void *__mptr = (void *)(ptr);					\
 	static_assert(__same_type(*(ptr), ((type *)0)->member) ||	\
