@@ -1,0 +1,205 @@
+
+/ {
+
+	gpu_panthor_opp_table: gpu-panthor-opp-table {
+		compatible = "operating-points-v2";
+
+		opp-200000000 {
+			opp-supported-hw = <0xe9>;
+			opp-hz = /bits/ 64 <200000000>;
+			opp-microvolt = <675000 675000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-300000000 {
+			opp-supported-hw = <0xe9>;
+			opp-hz = /bits/ 64 <300000000>;
+			opp-microvolt = <675000 675000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-400000000 {
+			opp-supported-hw = <0xe9>;
+			opp-hz = /bits/ 64 <400000000>;
+			opp-microvolt = <675000 675000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-500000000 {
+			opp-supported-hw = <0xe9>;
+			opp-hz = /bits/ 64 <500000000>;
+			opp-microvolt = <675000 675000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-600000000 {
+			opp-supported-hw = <0xe9>;
+			opp-hz = /bits/ 64 <600000000>;
+			opp-microvolt = <675000 675000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-700000000 {
+			opp-supported-hw = <0xe9>;
+			opp-hz = /bits/ 64 <700000000>;
+			opp-microvolt = <700000 700000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-800000000 {
+			opp-supported-hw = <0xe9>;
+			opp-hz = /bits/ 64 <800000000>;
+			opp-microvolt = <750000 750000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-900000000 {
+			opp-supported-hw = <0xe9>;
+			opp-hz = /bits/ 64 <900000000>;
+			opp-microvolt = <800000 800000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-1000000000 {
+			opp-supported-hw = <0xe9>;
+			opp-hz = /bits/ 64 <1000000000>;
+			opp-microvolt = <850000 850000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		/* J/M default voltages from rk3588s.dtsi; no PVTM undervolting. */
+		opp-j-m-300000000 {
+			opp-supported-hw = <0x06>;
+			opp-hz = /bits/ 64 <300000000>;
+			opp-microvolt = <750000 750000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-j-m-400000000 {
+			opp-supported-hw = <0x06>;
+			opp-hz = /bits/ 64 <400000000>;
+			opp-microvolt = <750000 750000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-j-m-500000000 {
+			opp-supported-hw = <0x06>;
+			opp-hz = /bits/ 64 <500000000>;
+			opp-microvolt = <750000 750000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-j-m-600000000 {
+			opp-supported-hw = <0x06>;
+			opp-hz = /bits/ 64 <600000000>;
+			opp-microvolt = <750000 750000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-j-m-700000000 {
+			opp-supported-hw = <0x06>;
+			opp-hz = /bits/ 64 <700000000>;
+			opp-microvolt = <750000 750000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-j-850000000 {
+			opp-supported-hw = <0x04>;
+			opp-hz = /bits/ 64 <850000000>;
+			opp-microvolt = <787500 787500 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-m-800000000 {
+			opp-supported-hw = <0x02>;
+			opp-hz = /bits/ 64 <800000000>;
+			opp-microvolt = <750000 750000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-m-900000000 {
+			opp-supported-hw = <0x02>;
+			opp-hz = /bits/ 64 <900000000>;
+			opp-microvolt = <800000 800000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-m-1000000000 {
+			opp-supported-hw = <0x02>;
+			opp-hz = /bits/ 64 <1000000000>;
+			opp-microvolt = <850000 850000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-b-300000000 {
+			opp-supported-hw = <0x10>;
+			opp-hz = /bits/ 64 <300000000>;
+			opp-microvolt = <750000 750000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-b-400000000 {
+			opp-supported-hw = <0x10>;
+			opp-hz = /bits/ 64 <400000000>;
+			opp-microvolt = <750000 750000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-b-500000000 {
+			opp-supported-hw = <0x10>;
+			opp-hz = /bits/ 64 <500000000>;
+			opp-microvolt = <750000 750000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-b-600000000 {
+			opp-supported-hw = <0x10>;
+			opp-hz = /bits/ 64 <600000000>;
+			opp-microvolt = <750000 750000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-b-700000000 {
+			opp-supported-hw = <0x10>;
+			opp-hz = /bits/ 64 <700000000>;
+			opp-microvolt = <750000 750000 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-b-800000000 {
+			opp-supported-hw = <0x10>;
+			opp-hz = /bits/ 64 <800000000>;
+			opp-microvolt = <787500 787500 850000>;
+			clock-latency-ns = <40000>;
+		};
+
+		opp-b-950000000 {
+			opp-supported-hw = <0x10>;
+			opp-hz = /bits/ 64 <950000000>;
+			opp-microvolt = <850000 850000 850000>;
+			clock-latency-ns = <40000>;
+		};
+	};
+};
+
+&gpu {
+	nvmem-cells = <&specification_serial_number>, <&customer_demand>;
+	nvmem-cell-names = "specification_serial_number", "customer_demand";
+        compatible = "rockchip,rk3588-mali", "arm,mali-valhall-csf";
+        /delete-property/ upthreshold;
+        /delete-property/ downdifferential;
+	assigned-clocks = <&cru CLK_GPU>;
+        assigned-clock-rates = <200000000>;
+        clocks = <&cru CLK_GPU>, <&cru CLK_GPU_COREGROUP>,
+                 <&cru CLK_GPU_STACKS>;
+        clock-names = "core", "coregroup", "stacks";
+        interrupts = <GIC_SPI 92 IRQ_TYPE_LEVEL_HIGH>,
+                     <GIC_SPI 93 IRQ_TYPE_LEVEL_HIGH>,
+                     <GIC_SPI 94 IRQ_TYPE_LEVEL_HIGH>;
+        interrupt-names = "job", "mmu", "gpu";
+        operating-points-v2 = <&gpu_panthor_opp_table>;
+        mali-supply = <&vdd_gpu_s0>;
+        /delete-property/ mem-supply;
+        sram-supply = <&vdd_gpu_mem_s0>;
+        status = "okay";
+};

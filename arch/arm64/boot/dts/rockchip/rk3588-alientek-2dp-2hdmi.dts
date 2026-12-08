@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
+ *
+ */
+
+/dts-v1/;
+
+#include "rk3588-alientek.dtsi"
+#include "rk3588-alientek-cameras.dtsi"
+#include "rk3588-linux.dtsi"
+
+&dp0 {
+	status = "okay";
+	mode-switch;
+};
+
+&dp0_in_vp2 {
+	status = "okay";
+};
+
+&dp0_sound {
+	status = "okay";
+};
+
+&route_dp0 {
+	status = "okay";
+	connect = <&vp2_out_dp0>;
+};
+
+&usb_con {
+	mode-switch = <&dp0>;
+};
+
+&usbdp_phy0 {
+	mode-switch;
+};
+
+&dp1 {
+	status = "okay";
+	mode-switch;
+};
+
+&dp1_in_vp2 {
+	status = "okay";
+};
+
+&dp1_sound {
+	status = "okay";
+};
+
+&route_dp1 {
+	status = "okay";
+	connect = <&vp2_out_dp1>;
+};
+
+/* DP2 is a display source; prefer source/DFP during boot negotiation. */
+&usb_con1 {
+	mode-switch = <&dp1>;
+	try-power-role = "source";
+};
+
+&usbdp_phy1 {
+	mode-switch;
+};
