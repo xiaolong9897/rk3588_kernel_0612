@@ -564,8 +564,10 @@ enum
 	SCHED_SOFTIRQ,
 	HRTIMER_SOFTIRQ,
 	RCU_SOFTIRQ,    /* Preferable RCU should always be the last softirq */
+	TEST_SOFTIRQ,
 
 	NR_SOFTIRQS
+
 };
 
 /*
