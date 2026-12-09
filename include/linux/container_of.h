@@ -16,6 +16,7 @@
  * WARNING: any const qualifier of @ptr is lost.
  */
 //已知结构体里某个成员的指针，反推出整个结构体的指针。
+//已知结构体里某个成员的地址，减去该成员在结构体里的偏移量，就得到结构体的起始地址
 #define container_of(ptr, type, member) ({				\
 	void *__mptr = (void *)(ptr);					\
 	static_assert(__same_type(*(ptr), ((type *)0)->member) ||	\
@@ -30,6 +31,7 @@
  * @type:		the type of the container struct this is embedded in.
  * @member:		the name of the member within the struct.
  */
+//解决的是“container_of 会悄悄丢掉 const 限定符”这个小毛病
 #define container_of_const(ptr, type, member)				\
 	_Generic(ptr,							\
 		const typeof(*(ptr)) *: ((const type *)container_of(ptr, type, member)),\

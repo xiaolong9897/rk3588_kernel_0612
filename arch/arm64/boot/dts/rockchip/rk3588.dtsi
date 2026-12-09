@@ -35,7 +35,7 @@
 		ranges;
 		status = "disabled";
 
-//这是一个注释
+
 		usbdrd_dwc3_1: usb@fc400000 {
 			compatible = "snps,dwc3";
 			reg = <0x0 0xfc400000 0x0 0x400000>;

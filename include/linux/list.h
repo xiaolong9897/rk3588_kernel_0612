@@ -608,6 +608,9 @@ static inline void list_splice_tail_init(struct list_head *list,
  *
  * Note, that list is expected to be not empty.
  */
+//从一个链表头拿到“链表里第一个元素”对应的外层结构体指针。
+//它是 list_entry 的一层薄封装，专门处理“取首节点”这个最常见的场景。
+
 #define list_first_entry(ptr, type, member) \
 	list_entry((ptr)->next, type, member)
 

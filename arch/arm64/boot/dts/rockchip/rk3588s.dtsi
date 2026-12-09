@@ -8031,18 +8031,33 @@
 		#size-cells = <2>;
 		ranges;
 
-		gpio0: gpio@fd8a0000 {
-			compatible = "rockchip,gpio-bank";
-			reg = <0x0 0xfd8a0000 0x0 0x100>;
-			interrupts = <GIC_SPI 277 IRQ_TYPE_LEVEL_HIGH>,
-				     <GIC_SPI 282 IRQ_TYPE_LEVEL_HIGH>;
+		gpio0: gpio@fd8a0000 { //节点名 + 单元地址 //fd8a0000 是该 GPIO bank 寄存器块的物理基地址
+			compatible = "rockchip,gpio-bank";//drivers/gpio/gpio-rockchip.c
+			reg = <0x0 0xfd8a0000 0x0 0x100>; // 起始物理地址 0xfd8a0000  长度  0x100 256 字节 //驱动 probe 里 devm_ioremap_resource 拿到的就是这块 256B 的寄存器窗口（方向、数据、中断使能/类型等寄存器都在里面）。
+			interrupts = <GIC_SPI 277 IRQ_TYPE_LEVEL_HIGH>, //GPIO 控制器自身向 GIC 上报的两条中断线：
+				     <GIC_SPI 282 IRQ_TYPE_LEVEL_HIGH>; //共享外设中断 277、282 是 SPI 号
 			clocks = <&cru PCLK_GPIO0>, <&cru DBCLK_GPIO0>;
+			//该 bank 依赖的两路时钟 
+			//PCLK_GPIO0 —— 外设总线时钟，寄存器读写要靠它，不使能的话访问寄存器会挂死/读回 0；
+			//DBCLK_GPIO0 —— 去抖（debounce）时钟，GPIO 中断去抖逻辑用的
+			//驱动 probe 里 devm_clk_get + clk_prepare_enable 打开它们
 
 			gpio-controller;
+			//空属性
+			//gpiolib 扫描设备树时见到它，才会把这个节点注册成一个 struct gpio_chip
 			#gpio-cells = <2>;
+			//别的节点引用这个 GPIO 时，需要写几个 cell来描述一个引脚。这里是 2，所以你看到的使用方式都是
+			//my-gpios = <&gpio0 12 GPIO_ACTIVE_LOW>;
 			gpio-ranges = <&pinctrl 0 0 32>;
+			//GPIO 号 ↔ 引脚控制器（pinctrl）引脚号的映射表
+			//GPIO0_A0~GPIO0_D7（共 32 个）就是 pinctrl 里的 pin 0~31。有了它，gpiolib 才能把一个全局 GPIO 编号反查到 pinctrl 的某个物理 pad，进而复用/配置电气属性。
+
 			interrupt-controller;
+			//空属性，声明"我也是一个中断控制器"。
+			//因为 GPIO 可以当中断源
 			#interrupt-cells = <2>;
+			//使用本控制器作为 interrupt-parent 时，一个中断描述符写几个 cell。这里是 2
+			//interrupts = <&gpio0 12 IRQ_TYPE_EDGE_FALLING>;
 		};
 
 		gpio1: gpio@fec20000 {

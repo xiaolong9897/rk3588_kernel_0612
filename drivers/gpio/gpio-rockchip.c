@@ -79,17 +79,17 @@ static void rockchip_dual_pin_exp_irq_demux##_N(struct irq_desc *desc) \
 }
 
 static const struct rockchip_gpio_regs gpio_regs_v1 = {
-	.port_dr = 0x00,
-	.port_ddr = 0x04,
-	.int_en = 0x30,
-	.int_mask = 0x34,
-	.int_type = 0x38,
+	.port_dr = 0x00, /* 数据寄存器：写输出电平 */
+	.port_ddr = 0x04, /* 方向寄存器：0=输入 1=输出 */
+	.int_en = 0x30,  /* 方向寄存器：0=输入 1=输出 */
+	.int_mask = 0x34, 
+	.int_type = 0x38, /* 电平/边沿选择 */
 	.int_polarity = 0x3c,
 	.int_status = 0x40,
 	.int_rawstatus = 0x44,
 	.debounce = 0x48,
 	.port_eoi = 0x4c,
-	.ext_port = 0x50,
+	.ext_port = 0x50,  /* 外部引脚状态（读实际电平） */
 };
 
 static const struct rockchip_gpio_regs gpio_regs_v2 = {

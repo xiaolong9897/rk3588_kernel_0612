@@ -1849,13 +1849,28 @@ void of_alias_scan(void * (*dt_alloc)(u64 size, u64 align))
  *
  * Return: The alias id if found.
  */
+//拿到某个设备节点在设备树 aliases 节点里被分配的编号。放到你前面看的 GPIO 驱动里，就是"这个 gpio@... 节点到底是 gpio0 还是 gpio1"，返回 0/1/2/3/4。
 int of_alias_get_id(struct device_node *np, const char *stem)
 {
 	struct alias_prop *app;
 	int id = -ENODEV;
+	/*
+	mutex_lock(&of_mutex);     // 上锁：如果锁被别人拿着，当前线程就在这里睡等
+	... 临界区（遍历 aliases_lookup 链表等）...
+	mutex_unlock(&of_mutex);   // 解锁：唤醒其他正在等这把锁的线程
 
-	mutex_lock(&of_mutex);
-	list_for_each_entry(app, &aliases_lookup, link) {
+	*/
+	mutex_lock(&of_mutex);// 上锁：如果锁被别人拿着，当前线程就在这里睡等
+	/*
+	内核标准链表遍历宏。从链表头 &aliases_lookup 出发，依次走每一个节点；
+	每个节点的类型是 struct alias_prop，link 是它嵌在结构体里的 list_head 成员名；
+	每轮循环，app 会自动指向当前这个 alias_prop 结构体的首地址（宏内部用 container_of 从 link 反算回外层结构体）；
+	走到链表尾就退出。
+	这段是「在 aliases_lookup 链表里，先按前缀 stem 过滤、再按设备节点指针 np 精确匹配，命中就把对应的数字编号 id 
+	取出来并结束查找」——正是 of_alias_get_id() 的核心查找逻辑。
+	*/
+	list_for_each_entry(app, &aliases_lookup, link) 
+	{
 		if (strcmp(app->stem, stem) != 0)
 			continue;
 
@@ -1864,7 +1879,7 @@ int of_alias_get_id(struct device_node *np, const char *stem)
 			break;
 		}
 	}
-	mutex_unlock(&of_mutex);
+	mutex_unlock(&of_mutex); // 解锁：唤醒其他正在等这把锁的线程
 
 	return id;
 }

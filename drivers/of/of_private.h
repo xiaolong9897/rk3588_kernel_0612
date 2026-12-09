@@ -23,11 +23,11 @@
  * an entry in aliases_lookup list.
  */
 struct alias_prop {
-	struct list_head link;
-	const char *alias;
-	struct device_node *np;
-	int id;
-	char stem[];
+	struct list_head link; /* 链表指针，把自己挂进全局 aliases_lookup */
+	const char *alias; /* 完整的别名字符串，如 "gpio0"、"serial2" */
+	struct device_node *np; /* 别名指向的设备节点，&gpio0 解析后的指针 */
+	int id; /* 从别名尾部扒出来的编号：gpio0 → 0 */
+	char stem[]; /* 柔性数组：前缀字符串 "gpio"，紧接结构体末尾分配 */
 };
 
 #if defined(CONFIG_SPARC)
