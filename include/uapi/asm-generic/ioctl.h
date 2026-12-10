@@ -82,9 +82,16 @@
  * NOTE: _IOW means userland is writing and kernel is reading. _IOR
  * means userland is reading and kernel is writing.
  */
+// type：命令的类型，一般为一个 ASCII 码值
+// nr：该命令的序号
+// size：参数的类型
+// 定义一个不需要参数的命令：
 #define _IO(type,nr)		_IOC(_IOC_NONE,(type),(nr),0)
+// 定义一个应用程序从驱动程序读参数的命令：
 #define _IOR(type,nr,size)	_IOC(_IOC_READ,(type),(nr),(_IOC_TYPECHECK(size)))
+// 定义一个应用程序向驱动程序写参数命令：
 #define _IOW(type,nr,size)	_IOC(_IOC_WRITE,(type),(nr),(_IOC_TYPECHECK(size)))
+// 定义一个参数是双向传递的命令：
 #define _IOWR(type,nr,size)	_IOC(_IOC_READ|_IOC_WRITE,(type),(nr),(_IOC_TYPECHECK(size)))
 #define _IOR_BAD(type,nr,size)	_IOC(_IOC_READ,(type),(nr),sizeof(size))
 #define _IOW_BAD(type,nr,size)	_IOC(_IOC_WRITE,(type),(nr),sizeof(size))

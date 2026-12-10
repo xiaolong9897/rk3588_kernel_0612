@@ -2068,10 +2068,12 @@ struct offset_ctx;
 typedef unsigned int __bitwise fop_flags_t;
 
 struct file_operations {
-	struct module *owner;
+	struct module *owner;//是一个指向拥有该结构的模块的指针，避免正在操作时被卸载一般为初始化为THIS_MODULES
 	fop_flags_t fop_flags;
 	loff_t (*llseek) (struct file *, loff_t, int);
+	//read 函数指针用来从设备读取数据，读取成功返回读取的字节数。
 	ssize_t (*read) (struct file *, char __user *, size_t, loff_t *);
+	//write 函数指针用来发送数据给设备. 写入成功返回写入的字节数。
 	ssize_t (*write) (struct file *, const char __user *, size_t, loff_t *);
 	ssize_t (*read_iter) (struct kiocb *, struct iov_iter *);
 	ssize_t (*write_iter) (struct kiocb *, struct iov_iter *);
@@ -2079,11 +2081,29 @@ struct file_operations {
 			unsigned int flags);
 	int (*iterate_shared) (struct file *, struct dir_context *);
 	__poll_t (*poll) (struct file *, struct poll_table_struct *);
+	//unlocked_ioctl 函数指针主要提供对于设备的控制功能。也可以实现少量的数据传输
+	// unlocked_ioctl 函数指针提供对于设备的控制功能当应用程序中使用 ioctl()函数操作设备
+	// 点时最终会执行驱动中 file_operations 结构体里指向的 ioctl()函数。
+	/*
+	函数原型：
+		int ioctl(int fd, unsigned int cmd, unsigned long args);
+	头文件：
+		#include <sys/ioctl.h>
+	函数作用：
+		用于向设备发送控制和配置命令
+	参数含义：
+		fd：是用户程序打开设备时返回的文件描述符
+		cmd：是用户程序对设备的控制命令
+		args：应用程序向驱动程序下发的参数，如果传递的参数为指针类型，则可以接收驱动向
+	用户空间传递的数
+	*/
 	long (*unlocked_ioctl) (struct file *, unsigned int, unsigned long);
 	long (*compat_ioctl) (struct file *, unsigned int, unsigned long);
 	int (*mmap) (struct file *, struct vm_area_struct *);
+	//open 函数指针用于打开设备。
 	int (*open) (struct inode *, struct file *);
 	int (*flush) (struct file *, fl_owner_t id);
+	//执行与 open 函数相反的操作
 	int (*release) (struct inode *, struct file *);
 	int (*fsync) (struct file *, loff_t, loff_t, int datasync);
 	int (*fasync) (int, struct file *, int);

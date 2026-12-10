@@ -202,6 +202,17 @@ extern __must_check unsigned long
 _copy_to_user(void __user *, const void *, unsigned long);
 
 static __always_inline unsigned long __must_check
+/*
+	函数原型：
+		unsigned long copy_from_user(void *to, const void __user *from, unsigned long n)
+	函数作用：
+		把用户空间的数据复制到内核空间。
+	参数含义：
+		*to 是内核空间的指针
+		*from 是用户空间的指针
+		n 是从用户空间向内核空间拷贝的字节数
+*/
+
 copy_from_user(void *to, const void __user *from, unsigned long n)
 {
 	if (!check_copy_size(to, n, false))
@@ -214,6 +225,19 @@ copy_from_user(void *to, const void __user *from, unsigned long n)
 }
 
 static __always_inline unsigned long __must_check
+
+/*
+	函数原型：
+		unsigned long copy_to_user_inatomic(void __user *to, const void *from, unsigned long n);
+	函数作用：
+		把内核空间的数据复制到用户空间。
+	参数含义：
+		*to 是用户空间的指针
+		*from 是内核空间的指针
+		n 是从内核空间向用户空间拷贝的字节数
+*/
+
+
 copy_to_user(void __user *to, const void *from, unsigned long n)
 {
 	if (!check_copy_size(from, n, true))

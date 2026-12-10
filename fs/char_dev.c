@@ -476,6 +476,25 @@ static int exact_lock(dev_t dev, void *data)
  * cdev_add() adds the device represented by @p to the system, making it
  * live immediately.  A negative error code is returned on failure.
  */
+//注册字符设备
+/*
+函数原型：
+	int cdev_add(struct cdev *p, dev_t dev, unsigned count)
+函数作用：
+	该函数向内核注册一个 struct cdev 结构体
+参数含义：
+	(1)第一个参数为要添加的 struct cdev 类型的结构体
+	(2)第二个参数为申请的设备号
+	(3)第三个参数为和该设备关联的设备编号的数量。
+	这两个参数直接赋值给 struct cdev 的 dev 成员和 count 成员。
+函数返回值：
+	添加成功返回 0，添加失败返回负数
+
+
+
+*/
+
+
 int cdev_add(struct cdev *p, dev_t dev, unsigned count)
 {
 	int error;
@@ -598,6 +617,16 @@ static void cdev_unmap(dev_t dev, unsigned count)
  * opened, however any cdevs already open will remain and their fops will
  * still be callable even after cdev_del returns.
  */
+//字符设备删除
+/*
+	函数原型：
+		void cdev_del(struct cdev *p)
+	函数作用：
+		该函数会向内核删除一个 struct cdev 类型结构体
+	参数含义：
+		该函数只有一个参数，为要删除的 struct cdev 类型的结构体
+	函数返回值：无返回值
+*/
 void cdev_del(struct cdev *p)
 {
 	cdev_unmap(p->dev, p->count);
@@ -655,12 +684,21 @@ struct cdev *cdev_alloc(void)
  * Initializes @cdev, remembering @fops, making it ready to add to the
  * system with cdev_add().
  */
+//初始化字符设备
+/*
+函数作用：
+	初始化传入的 cdev 类型的结构体，并与自定义的 file_operations * 类型的结构体进行链接。
+参数含义：
+	cdev: 要传入的 cdev 类型结构体，为要初始化的字符设备。
+	fops：要传入的 file_operations * 类型结构体，
+函数返回值：无返回值
+*/
 void cdev_init(struct cdev *cdev, const struct file_operations *fops)
 {
-	memset(cdev, 0, sizeof *cdev);
-	INIT_LIST_HEAD(&cdev->list);
-	kobject_init(&cdev->kobj, &ktype_cdev_default);
-	cdev->ops = fops;
+	memset(cdev, 0, sizeof *cdev);//将整个结构体清零；
+	INIT_LIST_HEAD(&cdev->list);//初始化 list 成员使其指向自身；
+	kobject_init(&cdev->kobj, &ktype_cdev_default);//初始化 kobj 成员；
+	cdev->ops = fops;//初始化 ops 成员，建立 cdev 和 file_operations 之间的连接
 }
 
 static struct kobject *base_probe(dev_t dev, int *part, void *data)

@@ -324,7 +324,7 @@
 
 	leds: leds {
 		compatible = "gpio-leds";//设备名
-		status="disabled";
+		status="okay";
 		work_led: work {
 			gpios = <&gpio1 RK_PA3 GPIO_ACTIVE_HIGH>;   //使用的GPIO 1 A3 引脚
 			linux,default-trigger = "heartbeat";		//默认触发器为心跳触发器

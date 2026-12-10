@@ -4,12 +4,12 @@
 
 #include <uapi/linux/kdev_t.h>
 
-#define MINORBITS	20
-#define MINORMASK	((1U << MINORBITS) - 1)
+#define MINORBITS	20/*次设备号位数*/
+#define MINORMASK	((1U << MINORBITS) - 1) /*次设备号掩码*/
 
-#define MAJOR(dev)	((unsigned int) ((dev) >> MINORBITS))
-#define MINOR(dev)	((unsigned int) ((dev) & MINORMASK))
-#define MKDEV(ma,mi)	(((ma) << MINORBITS) | (mi))
+#define MAJOR(dev)	((unsigned int) ((dev) >> MINORBITS))//通过 MAJOR()函数进行主设备号获取/*dev 右移 20 位得到主设备号*/
+#define MINOR(dev)	((unsigned int) ((dev) & MINORMASK))//通过 MINOR()函数进行次设备号获取 /*与次设备掩码与，得到次设备号*/
+#define MKDEV(ma,mi)	(((ma) << MINORBITS) | (mi))/*MKDEV 宏将主设备号（ma）左移 20 位，然后与次设备号（mi）相与，得到设备号*/
 
 #define print_dev_t(buffer, dev)					\
 	sprintf((buffer), "%u:%u\n", MAJOR(dev), MINOR(dev))

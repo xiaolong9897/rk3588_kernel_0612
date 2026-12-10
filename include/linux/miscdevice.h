@@ -77,9 +77,9 @@ struct device;
 struct attribute_group;
 
 struct miscdevice  {
-	int minor;
-	const char *name;
-	const struct file_operations *fops;
+	int minor;/* 子设备号 需要用户填写*/
+	const char *name; /* 设备名 需要用户填写*/
+	const struct file_operations *fops; /* 设备操作集 需要用户填写*/
 	struct list_head list;
 	struct device *parent;
 	struct device *this_device;

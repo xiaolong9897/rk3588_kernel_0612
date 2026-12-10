@@ -205,7 +205,16 @@ static const struct file_operations misc_fops = {
  *	A zero is returned on success and a negative errno code for
  *	failure.
  */
-
+/*
+函数原型：
+	int misc_register(struct miscdevice *misc)
+函数作用：
+	基于 misc_class 构造一个设备，将 miscdevice 结构挂载到 misc_list 列表上，并初始化与 linux
+	设备模型相关的结构。进而起到杂项设备注册的作用。
+参数含义：
+	misc: 杂项设备的结构体指针
+函数返回值：申请成功返回 0，申请失败返回负数
+*/
 int misc_register(struct miscdevice *misc)
 {
 	dev_t dev;
@@ -274,7 +283,18 @@ EXPORT_SYMBOL(misc_register);
  *	Unregister a miscellaneous device that was previously
  *	successfully registered with misc_register().
  */
+/*
+函数原型：
+	int misc_deregister(struct miscdevice *misc)
+函数作用：
+	从 mist_list 中删除 miscdevice，进而起到杂项设备卸载的作用。
+参数含义：
+	misc: 杂项设备的结构体指针
+函数返回值：卸载成功返回 0，申请失败返回负数
 
+
+
+*/
 void misc_deregister(struct miscdevice *misc)
 {
 	if (WARN_ON(list_empty(&misc->list)))

@@ -11,8 +11,8 @@ struct timer_list {
 	 * same cacheline
 	 */
 	struct hlist_node	entry;
-	unsigned long		expires;
-	void			(*function)(struct timer_list *);
+	unsigned long		expires; /* 定时器超时时间，单位是节拍数 */
+	void			(*function)(struct timer_list *);/* 定时处理函数 */
 	u32			flags;
 
 #ifdef CONFIG_LOCKDEP

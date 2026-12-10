@@ -175,6 +175,7 @@ int pinconf_apply_setting(const struct pinctrl_setting *setting)
 			dev_err(pctldev->dev, "missing pin_config_set op\n");
 			return -EINVAL;
 		}
+		// 调用 pin_config_set 函数设置单个引脚的配置
 		ret = ops->pin_config_set(pctldev,
 				setting->data.configs.group_or_pin,
 				setting->data.configs.configs,
@@ -187,11 +188,13 @@ int pinconf_apply_setting(const struct pinctrl_setting *setting)
 		}
 		break;
 	case PIN_MAP_TYPE_CONFIGS_GROUP:
+		// 检查是否存在 pin_config_group_set 操作函数
 		if (!ops->pin_config_group_set) {
 			dev_err(pctldev->dev,
 				"missing pin_config_group_set op\n");
 			return -EINVAL;
 		}
+		// 调用 pin_config_group_set 函数设置引脚组的配置
 		ret = ops->pin_config_group_set(pctldev,
 				setting->data.configs.group_or_pin,
 				setting->data.configs.configs,

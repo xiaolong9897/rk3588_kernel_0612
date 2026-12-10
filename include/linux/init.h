@@ -295,6 +295,7 @@ extern struct module __this_module;
  * This only exists for built-in code, not for modules.
  * Keep main.c:initcall_level_names[] in sync.
  */
+//优先级的不同就导致了系统启动时驱动模块的加载先后顺序不一样
 #define pure_initcall(fn)		__define_initcall(fn, 0)
 
 #define core_initcall(fn)		__define_initcall(fn, 1)

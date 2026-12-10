@@ -4448,6 +4448,19 @@ error:
  *
  * Returns &struct device pointer on success, or ERR_PTR() on error.
  */
+/*
+函数作用：
+	用来在 class 类下创建一个设备文件。
+参数含义：
+	cls：指定所要创建的设备所从属的类。
+	parent:指定该设备的父设备，如果没有就指定为 NULL。
+	devt:指定创建设备的设备号。
+	drvdata:被添加到该设备回调的数据，没有则指定为 NULL。
+	fmt：添加到系统的设备节点名称。
+返回值：struct device * 类型结构体
+
+
+*/
 struct device *device_create(const struct class *class, struct device *parent,
 			     dev_t devt, void *drvdata, const char *fmt, ...)
 {
@@ -4511,6 +4524,17 @@ EXPORT_SYMBOL_GPL(device_create_with_groups);
  * This call unregisters and cleans up a device that was created with a
  * call to device_create().
  */
+/*
+函数作用：
+	用来删除 class 类中的设备。
+参数含义：
+	cls：指定所要创建的设备所从属的类。
+	devt:指定创建设备的设备号。
+返回值：无
+
+*/
+
+
 void device_destroy(const struct class *class, dev_t devt)
 {
 	struct device *dev;

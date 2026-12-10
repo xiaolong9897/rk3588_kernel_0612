@@ -239,7 +239,7 @@ int pinctrl_dt_to_map(struct pinctrl *p, struct pinctrl_dev *pctldev)
 	of_node_get(np);
 
 	/* For each defined state ID */
-	/* 便利每个定义的状态*/
+	/* 便利每个定义的状态*//* 对于每个定义的状态 ID */
 	for (state = 0; ; state++) {
 		/* Retrieve the pinctrl-* property */
 		/* 获取 pinctrl-* 属性 */

@@ -123,6 +123,13 @@ struct kparam_array
  *	bool: a bool, values 0/1, y/n, Y/N.
  *	invbool: the above, only sense-reversed (N = true).
  */
+/*
+	module_param 宏用来进行基本类型参数的传递。其中参数 name 表示模块参数的名称。
+	参数 type 表示模块参数的数据类型，参数 type 可以取以下任意一种情况
+	bool inbool charp short sort ushort int uint long ulong
+	参数 perm 表示在 sysfs 中相应文件的访问权限
+*/
+
 #define module_param(name, type, perm)				\
 	module_param_named(name, name, type, perm)
 
@@ -500,6 +507,10 @@ extern int param_set_bint(const char *val, const struct kernel_param *kp);
  * ARRAY_SIZE(@name) is used to determine the number of elements in the
  * array, so the definition must be visible.
  */
+/*
+传递数组类型参数
+*/
+
 #define module_param_array(name, type, nump, perm)		\
 	module_param_array_named(name, name, type, nump, perm)
 

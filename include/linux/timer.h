@@ -197,6 +197,7 @@ static inline int del_timer_sync(struct timer_list *timer)
  * * %0	- The timer was not pending
  * * %1	- The timer was pending and deactivated
  */
+// 删除一个定时器
 static inline int del_timer(struct timer_list *timer)
 {
 	return timer_delete(timer);

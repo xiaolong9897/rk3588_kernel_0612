@@ -1237,6 +1237,7 @@ EXPORT_SYMBOL(mod_timer_pending);
  *	  the timer was active and not modified because @expires did
  *	  not change the effective expiry time
  */
+// 修改定时值，如果定时器还没有激活的话,mod_timer 函数会激活定时器
 int mod_timer(struct timer_list *timer, unsigned long expires)
 {
 	return __mod_timer(timer, expires, 0);
@@ -1289,6 +1290,7 @@ EXPORT_SYMBOL(timer_reduce);
  * This can only operate on an inactive timer. Attempts to invoke this on
  * an active timer are rejected with a warning.
  */
+// 向 Linux 内核注册定时器，使用 add_timer()函数向内核注册定时器以后，定时器就会开始运行
 void add_timer(struct timer_list *timer)
 {
 	if (WARN_ON_ONCE(timer_pending(timer)))

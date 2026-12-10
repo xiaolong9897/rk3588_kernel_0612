@@ -1286,30 +1286,43 @@ static inline void do_trace_initcall_finish(initcall_t fn, int ret)
 
 int __init_or_module do_one_initcall(initcall_t fn)
 {
+	// 保存当前的抢占计数
 	int count = preempt_count();
+	// 用于存储警告消息的缓冲区
 	char msgbuf[64];
+	// 初始化返回值
 	int ret;
-
+	// 检查初始化调用函数是否在黑名单中
 	if (initcall_blacklisted(fn))
 		return -EPERM;
-
+	// 追踪初始化调用函数的开始
 	do_trace_initcall_start(fn);
+	// 调用初始化调用函数并获取返回值
 	ret = fn();
+	// 追踪初始化调用函数的结束，并传递返回值
 	do_trace_initcall_finish(fn, ret);
-
+	// 初始化消息缓冲区
 	msgbuf[0] = 0;
-
+	// 检查抢占计数是否发生变化
 	if (preempt_count() != count) {
+		// 如果抢占计数发生变化，将警告信息写入消息缓冲区
 		sprintf(msgbuf, "preemption imbalance ");
+		// 恢复抢占计数到原始值
 		preempt_count_set(count);
 	}
+	
+	// 检查中断是否被禁用
 	if (irqs_disabled()) {
+		// 如果中断被禁用，将警告信息写入消息缓冲区
 		strlcat(msgbuf, "disabled interrupts ", sizeof(msgbuf));
+		// 启用中断
 		local_irq_enable();
 	}
+	// 如果消息缓冲区中有警告信息，则输出警告信息
 	WARN(msgbuf[0], "initcall %pS returned with %s\n", fn, msgbuf);
-
+	// 增加潜在熵
 	add_latent_entropy();
+	// 返回初始化调用函数的返回值
 	return ret;
 }
 
@@ -1530,15 +1543,26 @@ static void __init do_initcall_level(int level, char *command_line)
 		   __stop___param - __start___param,
 		   level, level,
 		   NULL, ignore_unknown_bootoption);
-
+	// 跟踪当前初始化级别
 	trace_initcall_level(initcall_level_names[level]);
 
 #ifdef CONFIG_INITCALL_ASYNC
+	// 如果启用了异步初始化调用并且有工作线程
 	if (initcall_nr_workers)
 		if (do_initcall_level_threaded(level) == 0)
 			return;
 #endif
+	/*
+		fn 是一个指向 initcall_entry_t 类型的指针，用于迭代遍历当前级别的初始化调用函数数组。
+		initcall_levels[level] 表示当前级别的初始化调用函数数组的起始地址。
+		initcall_levels[level+1] 表示下一个级别的初始化调用函数数组的起始地址。由于数组是连续存储的，
+		因此通过比较 fn 和 initcall_levels[level+1]的值，可以确定循环的终止条件。
+		do_one_initcall 是一个函数，用于执行单个初始化调用函数。
+		它接受一个函数指针作为参数，并调用该函数。do_one_initcall()函数的具体内容
 
+
+	*/
+	// 遍历当前级别的初始化调用函数数组，并执行每个初始化调用函数
 	for (fn = initcall_levels[level]; fn < initcall_levels[level+1]; fn++)
 		do_one_initcall(initcall_from_entry(fn));
 }
@@ -1556,7 +1580,7 @@ static void __init do_initcalls(void)
 	command_line = kzalloc(len, GFP_KERNEL);
 	if (!command_line)
 		panic("%s: Failed to allocate %zu bytes\n", __func__, len);
-
+	//数字越小，优先级越高 带 s 段的优先级要小于不带 "s" 段的优先级
 	for (level = 0; level < ARRAY_SIZE(initcall_levels) - 1; level++) {
 		/* Parser modifies command_line, restore it each time */
 		strcpy(command_line, saved_command_line);

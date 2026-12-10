@@ -263,6 +263,14 @@ static void class_create_release(const struct class *cls)
  * Note, the pointer created here is to be destroyed when finished by
  * making a call to class_destroy().
  */
+/*
+函数作用：
+	用于动态创建设备类。
+参数含义：
+	owner：struct module 结构体类型的指针。一般赋值为 THIS_MODULE。
+	name：char 类型的指针，代表即将
+返回值：struct class * 类型的结构体
+*/
 struct class *class_create(const char *name)
 {
 	struct class *cls;
@@ -296,6 +304,13 @@ EXPORT_SYMBOL_GPL(class_create);
  * Note, the pointer to be destroyed must have been created with a call
  * to class_create().
  */
+/*
+函数作用：
+	用于删除设备类。
+参数含义：
+	name：char 类型的指针，代表即将创建的 struct class 变量的名字。
+返回值：无
+*/
 void class_destroy(const struct class *cls)
 {
 	if (IS_ERR_OR_NULL(cls))

@@ -14,9 +14,9 @@
 #define S_IFDIR  0040000
 #define S_IFCHR  0020000
 #define S_IFIFO  0010000
-#define S_ISUID  0004000
-#define S_ISGID  0002000
-#define S_ISVTX  0001000
+#define S_ISUID  0004000 //设置用户 ID（set-user-ID）
+#define S_ISGID  0002000 //设置组 ID（set-group-ID）
+#define S_ISVTX  0001000 //	粘滞位（sticky bit）
 
 #define S_ISLNK(m)	(((m) & S_IFMT) == S_IFLNK)
 #define S_ISREG(m)	(((m) & S_IFMT) == S_IFREG)
@@ -27,19 +27,19 @@
 #define S_ISSOCK(m)	(((m) & S_IFMT) == S_IFSOCK)
 
 #define S_IRWXU 00700
-#define S_IRUSR 00400
-#define S_IWUSR 00200
-#define S_IXUSR 00100
+#define S_IRUSR 00400 //属主读
+#define S_IWUSR 00200 //属主写
+#define S_IXUSR 00100 //属主执行
 
 #define S_IRWXG 00070
-#define S_IRGRP 00040
-#define S_IWGRP 00020
-#define S_IXGRP 00010
+#define S_IRGRP 00040 //属组读
+#define S_IWGRP 00020 //属组写
+#define S_IXGRP 00010 //属组执行
 
 #define S_IRWXO 00007
-#define S_IROTH 00004
-#define S_IWOTH 00002
-#define S_IXOTH 00001
+#define S_IROTH 00004 //其他人读
+#define S_IWOTH 00002 //其他人写
+#define S_IXOTH 00001 //其他人执行
 
 #endif
 

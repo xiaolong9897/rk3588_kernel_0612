@@ -69,10 +69,9 @@
 #define _EXPORT_SYMBOL(sym, license)	__EXPORT_SYMBOL(sym, license, DEFAULT_SYMBOL_NAMESPACE)
 #else
 #define _EXPORT_SYMBOL(sym, license)	__EXPORT_SYMBOL(sym, license, "")
-#endif
-
-#define EXPORT_SYMBOL(sym)		_EXPORT_SYMBOL(sym, "")
-#define EXPORT_SYMBOL_GPL(sym)		_EXPORT_SYMBOL(sym, "GPL")
+#endif//宏 EXPORT_SYMBOL_GPL(sym)导出的内核模块符号只能被 GPL 许可的模块使用，因此绝大多数情况都是使用 EXPORT_SYMBOL(sym)宏进行内核模块符号导出。
+#define EXPORT_SYMBOL(sym)		_EXPORT_SYMBOL(sym, "") //符号导出所使用的宏
+#define EXPORT_SYMBOL_GPL(sym)		_EXPORT_SYMBOL(sym, "GPL") 
 #define EXPORT_SYMBOL_NS(sym, ns)	__EXPORT_SYMBOL(sym, "", __stringify(ns))
 #define EXPORT_SYMBOL_NS_GPL(sym, ns)	__EXPORT_SYMBOL(sym, "GPL", __stringify(ns))
 
