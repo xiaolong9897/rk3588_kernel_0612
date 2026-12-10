@@ -384,6 +384,11 @@ static int rockchip_get_group_pins(struct pinctrl_dev *pctldev,
 	return 0;
 }
 //该函数可以把一个 function 对应的节点转换成 pinctrl_map 结构体
+/*
+设备树里的function和group节点只是描述性信息,本身没有任何作用,只有当驱动程序使用这些信息时候才会起作用
+驱动程序会把代码清单中描述的function和group节点信息通过 dt_node_to_map函数转换成pinctrl_map结构体,
+或者说被映射成pinctrl_map 结构体
+*/
 static int rockchip_dt_node_to_map(struct pinctrl_dev *pctldev,
 				 struct device_node *np,
 				 struct pinctrl_map **map, unsigned *num_maps)
@@ -4749,6 +4754,7 @@ static int rockchip_pinconf_set(struct pinctrl_dev *pctldev, unsigned int pin,
 					rockchip_set_input_enable(bank,pin - bank->pin_base,arg);
 				return 0;
 			}
+			// 设置引脚为输入模式
 			rc = rockchip_set_mux(bank, pin - bank->pin_base,
 					      RK_FUNC_GPIO);
 			if (rc != RK_FUNC_GPIO)
@@ -4759,8 +4765,10 @@ static int rockchip_pinconf_set(struct pinctrl_dev *pctldev, unsigned int pin,
 			break;
 		case PIN_CONFIG_DRIVE_STRENGTH:
 			/* rk3288 is the first with per-pin drive-strength */
+			// 仅支持某些芯片（如 rk3288）的每个引脚独立的驱动强度设置
 			if (!info->ctrl->drv_calc_reg)
 				return -ENOTSUPP;
+			// 设置引脚的驱动强度
 			rc = rockchip_set_drive_perpin(bank,
 						pin - bank->pin_base, arg);
 			if (rc < 0)
@@ -4769,26 +4777,31 @@ static int rockchip_pinconf_set(struct pinctrl_dev *pctldev, unsigned int pin,
 		case PIN_CONFIG_INPUT_SCHMITT_ENABLE:
 			if (!info->ctrl->schmitt_calc_reg)
 				return -ENOTSUPP;
+			// 设置引脚的施密特触发模式
 			rc = rockchip_set_schmitt(bank,
 						  pin - bank->pin_base, arg);
 			if (rc < 0)
 				return rc;
 			break;
 		case PIN_CONFIG_SLEW_RATE:
+			// 仅支持某些芯片的引脚驱动速率设置
 			if (!info->ctrl->slew_rate_calc_reg)
 				return -ENOTSUPP;
+			// 设置引脚的驱动速率
 			rc = rockchip_set_slew_rate(bank,
 						    pin - bank->pin_base, arg);
 			if (rc < 0)
 				return rc;
 			break;
 		default:
+			// 不支持的配置参数
 			return -ENOTSUPP;
 		}
 	} /* for each config */
 	return 0;
 }
 /* get the pin config settings for a specified pin */
+//取指定引脚配置函数
 static int rockchip_pinconf_get(struct pinctrl_dev *pctldev, unsigned int pin,
 							unsigned long *config)
 {
@@ -4800,6 +4813,7 @@ static int rockchip_pinconf_get(struct pinctrl_dev *pctldev, unsigned int pin,
 	int rc;
 	switch (param) {
 	case PIN_CONFIG_BIAS_DISABLE:
+		// 检查上下拉电阻是否禁用
 		if (rockchip_get_pull(bank, pin - bank->pin_base) != param)
 			return -EINVAL;
 		arg = 0;
@@ -4808,6 +4822,7 @@ static int rockchip_pinconf_get(struct pinctrl_dev *pctldev, unsigned int pin,
 	case PIN_CONFIG_BIAS_PULL_DOWN:
 	case PIN_CONFIG_BIAS_PULL_PIN_DEFAULT:
 	case PIN_CONFIG_BIAS_BUS_HOLD:
+		// 检查上下拉电阻是否有效，并获取当前的上下拉电阻配置
 		if (!rockchip_pinconf_pull_valid(info->ctrl, param))
 			return -ENOTSUPP;
 		if (rockchip_get_pull(bank, pin - bank->pin_base) != param)
@@ -4815,6 +4830,7 @@ static int rockchip_pinconf_get(struct pinctrl_dev *pctldev, unsigned int pin,
 		arg = 1;
 		break;
 	case PIN_CONFIG_OUTPUT:
+		// 检查引脚是否配置为 GPIO 输出模式
 		rc = rockchip_get_mux(bank, pin - bank->pin_base);
 		if (rc != RK_FUNC_GPIO)
 			return -EINVAL;
@@ -4822,6 +4838,7 @@ static int rockchip_pinconf_get(struct pinctrl_dev *pctldev, unsigned int pin,
 			arg = 0;
 			break;
 		}
+		// 获取引脚的输出状态
 		rc = gpio->get(gpio, pin - bank->pin_base);
 		if (rc < 0)
 			return rc;
