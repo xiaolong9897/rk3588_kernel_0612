@@ -200,6 +200,9 @@ static int internal_create_group(struct kobject *kobj, int update,
  *
  * Returns 0 on success or error code on failure.
  */
+//于在 sysfs 中创建一个组(group)。组是一组相关的属性文件的集合
+//kobj: 指向包含目标组的 kobject 的指针
+//grp: 指向 attribute_group 结构体的指针，该结构体定义了组中的属性文件。
 int sysfs_create_group(struct kobject *kobj,
 		       const struct attribute_group *grp)
 {

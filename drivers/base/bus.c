@@ -177,7 +177,17 @@ static const struct sysfs_ops bus_sysfs_ops = {
 	.show	= bus_attr_show,
 	.store	= bus_attr_store,
 };
+// bus_create_file()函数用于在总线的 sysfs 目录下创建一个属性文件
+/*
+函数参数
+	bus：指向 struct bus_type 的指针，表示要创建属性文件的总线。
+	kobj：指向 struct kobject 的指针，表示要在其下创建属性文件的内核对象。
+	attr：指向 struct attribute 的指针，表示要创建的属性文件的属性。
+返回值
+	成功时返回 0，否则返回负数错误代码。
 
+
+*/
 int bus_create_file(const struct bus_type *bus, struct bus_attribute *attr)
 {
 	struct subsys_private *sp = bus_to_subsys(bus);
@@ -473,8 +483,8 @@ EXPORT_SYMBOL_GPL(bus_for_each_drv);
  */
 int bus_add_device(struct device *dev)
 {
-	struct subsys_private *sp = bus_to_subsys(dev->bus);
-	int error;
+	struct subsys_private *sp = bus_to_subsys(dev->bus);// 获取设备所属的总线类型(bus_type)的指针
+	int error;// 错误码初始化为 0
 
 	if (!sp) {
 		/*
@@ -484,28 +494,28 @@ int bus_add_device(struct device *dev)
 		 */
 		return 0;
 	}
-
+	// 如果成功获取总线类型指针
+	// 打印调试信息，包括总线名称和设备名称
 	/*
 	 * Reference in sp is now incremented and will be dropped when
 	 * the device is removed from the bus
 	 */
-
 	pr_debug("bus: '%s': add device %s\n", sp->bus->name, dev_name(dev));
-
+	// 将设备添加到总线类型的设备组(dev_groups)中
 	error = device_add_groups(dev, sp->bus->dev_groups);
 	if (error)
 		goto out_put;
-
+	// 在总线类型的设备集(kset)的内核对象(kobj)下创建设备的符号链接
 	error = sysfs_create_link(&sp->devices_kset->kobj, &dev->kobj, dev_name(dev));
 	if (error)
 		goto out_groups;
-
+	// 在设备的内核对象(kobj)下创建指向总线类型子系统(subsystem)的符号链接
 	error = sysfs_create_link(&dev->kobj, &sp->subsys.kobj, "subsystem");
 	if (error)
 		goto out_subsys;
-
+	// 将设备的节点添加到总线类型的设备列表中
 	klist_add_tail(&dev->p->knode_bus, &sp->klist_devices);
-	return 0;
+	return 0; // 返回 0 表示成功添加设备
 
 out_subsys:
 	sysfs_remove_link(&sp->devices_kset->kobj, dev_name(dev));
@@ -850,13 +860,21 @@ static struct bus_attribute bus_attr_uevent = __ATTR(uevent, 0200, NULL,
  * infrastructure, then register the children subsystems it has:
  * the devices and drivers that belong to the subsystem.
  */
+/*
+函数参数：
+	bus: 指向 struct bus_type 结构体的指针，表示要注册的自定义总线。
+函数返回值：
+	函数返回一个整数值，表示注册操作的结果。返回 0 表示注册成功，负值表示注册失败
+
+
+*/
 int bus_register(const struct bus_type *bus)
 {
 	int retval;
 	struct subsys_private *priv;
 	struct kobject *bus_kobj;
 	struct lock_class_key *key;
-
+	// 分配并初始化一个 subsys_private 结构体，用于保存子系统的相关信息
 	priv = kzalloc(sizeof(struct subsys_private), GFP_KERNEL);
 	if (!priv)
 		return -ENOMEM;
@@ -869,11 +887,11 @@ int bus_register(const struct bus_type *bus)
 	retval = kobject_set_name(bus_kobj, "%s", bus->name);
 	if (retval)
 		goto out;
-
-	bus_kobj->kset = bus_kset;
+	// 设置子系统的 kset 和 ktype
+	bus_kobj->kset = bus_kset; //bus_kset
 	bus_kobj->ktype = &bus_ktype;
 	priv->drivers_autoprobe = 1;
-
+	// 注册子系统到内核
 	retval = kset_register(&priv->subsys);
 	if (retval)
 		goto out;
@@ -881,13 +899,13 @@ int bus_register(const struct bus_type *bus)
 	retval = bus_create_file(bus, &bus_attr_uevent);
 	if (retval)
 		goto bus_uevent_fail;
-
+	// 创建并添加 "devices" 子目录的 kset（对应/sys/bus/<bus>/drivers）
 	priv->devices_kset = kset_create_and_add("devices", NULL, bus_kobj);
 	if (!priv->devices_kset) {
 		retval = -ENOMEM;
 		goto bus_devices_fail;
 	}
-
+	// 创建并添加 "drivers" 子目录的 kset（对应/sys/bus/<bus>/devices）
 	priv->drivers_kset = kset_create_and_add("drivers", NULL, bus_kobj);
 	if (!priv->drivers_kset) {
 		retval = -ENOMEM;
@@ -898,17 +916,18 @@ int bus_register(const struct bus_type *bus)
 	key = &priv->lock_key;
 	lockdep_register_key(key);
 	__mutex_init(&priv->mutex, "subsys mutex", key);
+	// 初始化设备与驱动的链表
 	klist_init(&priv->klist_devices, klist_devices_get, klist_devices_put);
 	klist_init(&priv->klist_drivers, NULL, NULL);
-
+	// 注册总线到全局列表，并创建属性文件
 	retval = add_probe_files(bus);
 	if (retval)
 		goto bus_probe_files_fail;
-
+	// 添加总线的属性组
 	retval = sysfs_create_groups(bus_kobj, bus->bus_groups);
 	if (retval)
 		goto bus_groups_fail;
-
+	// 打印调试信息，表示总线注册成功
 	pr_debug("bus: '%s': registered\n", bus->name);
 	return 0;
 
@@ -937,6 +956,14 @@ EXPORT_SYMBOL_GPL(bus_register);
  * Unregister the child subsystems and the bus itself.
  * Finally, we call bus_put() to release the refcount
  */
+/*
+bus_unregister()用于取消注册一个已经注册的自定义总线
+函数参数：
+	bus: 指向 struct bus_type 结构体的指针，表示要注册的自定义总线。
+函数返回值：
+	没有返回值
+
+*/
 void bus_unregister(const struct bus_type *bus)
 {
 	struct subsys_private *sp = bus_to_subsys(bus);

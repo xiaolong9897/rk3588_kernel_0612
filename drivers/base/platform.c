@@ -656,20 +656,25 @@ EXPORT_SYMBOL_GPL(platform_device_add_data);
  */
 int platform_device_add(struct platform_device *pdev)
 {
-	struct device *dev = &pdev->dev;
+	struct device *dev = &pdev->dev; 
 	u32 i;
 	int ret;
-
+	// 步骤一检查设备基本信息
+	// 如果平台设备的父设备为空，将父设备设置为 platform_bus
 	if (!dev->parent)
-		dev->parent = &platform_bus;
-
-	dev->bus = &platform_bus_type;
-
+		dev->parent = &platform_bus;//父设备指向 platform_bus
+	// 步骤二设置设备的总线类型
+	// 将平台设备的总线设置为 platform_bus_type
+	dev->bus = &platform_bus_type;  //总线指向 platform_bus_type
+	// 步骤三设置设备名称
+	// 根据平台设备的 id 设置设备的名字
 	switch (pdev->id) {
 	default:
+		// 根据设备名和 id 设置设备的名字
 		dev_set_name(dev, "%s.%d", pdev->name,  pdev->id);
 		break;
 	case PLATFORM_DEVID_NONE:
+		// 如果 id 为 PLATFORM_DEVID_NONE，则只使用设备名作为设备的名字
 		dev_set_name(dev, "%s", pdev->name);
 		break;
 	case PLATFORM_DEVID_AUTO:
@@ -678,6 +683,7 @@ int platform_device_add(struct platform_device *pdev)
 		 * that we remember it must be freed, and we append a suffix
 		 * to avoid namespace collision with explicit IDs.
 		 */
+		// 使用 ida_simple_get 函数获取一个可用的 ID，并将设备 ID 标记为自动分配
 		ret = ida_alloc(&platform_devid_ida, GFP_KERNEL);
 		if (ret < 0)
 			return ret;
@@ -686,15 +692,17 @@ int platform_device_add(struct platform_device *pdev)
 		dev_set_name(dev, "%s.%d.auto", pdev->name, pdev->id);
 		break;
 	}
-
+	// 步骤四添加设备资源
+	// 遍历平台设备的资源列表，处理每个资源
 	for (i = 0; i < pdev->num_resources; i++) {
 		struct resource *p, *r = &pdev->resource[i];
-
+		// 如果资源的名称为空，则将资源的名称设置为设备的名字
 		if (r->name == NULL)
 			r->name = dev_name(dev);
 
 		p = r->parent;
 		if (!p) {
+			// 如果资源没有指定父资源，则根据资源类型设置默认的父资源
 			if (resource_type(r) == IORESOURCE_MEM)
 				p = &iomem_resource;
 			else if (resource_type(r) == IORESOURCE_IO)
@@ -702,6 +710,7 @@ int platform_device_add(struct platform_device *pdev)
 		}
 
 		if (p) {
+			// 如果父资源存在，并且将资源插入到父资源中失败，则返回错误
 			ret = insert_resource(p, r);
 			if (ret) {
 				dev_err(dev, "failed to claim resource %d: %pR\n", i, r);
@@ -712,7 +721,8 @@ int platform_device_add(struct platform_device *pdev)
 
 	pr_debug("Registering platform device '%s'. Parent at %s\n", dev_name(dev),
 		 dev_name(dev->parent));
-
+	// 骤五调用 device_add()函数将设备添加到内核设备模型中
+	// 通用设备注册
 	ret = device_add(dev);
 	if (ret)
 		goto failed;
@@ -1332,6 +1342,13 @@ __ATTRIBUTE_GROUPS(platform_dev);
  * and compare it against the name of the driver. Return whether they match
  * or not.
  */
+/*
+通过 to_platform_device 和 to_platform_driver 宏将通用的
+device 和 driver 结构体转换为平台总线特有的 platform_device 和 platform_driver以便访问平
+台设备/驱动的私有字段如 driver_override、id_table
+如果设备的 driver_override字 段 非 空 ， 则 直 接 比 较 driver_override 与 驱 动 名 (drv->name)
+
+*/ 
 static int platform_match(struct device *dev, const struct device_driver *drv)
 {
 	struct platform_device *pdev = to_platform_device(dev);
@@ -1354,6 +1371,7 @@ static int platform_match(struct device *dev, const struct device_driver *drv)
 		return platform_match_id(pdrv->id_table, pdev) != NULL;
 
 	/* fall-back to driver name match */
+	// 最终比较设备名(pdev->name)与驱动名(drv->name),
 	return (strcmp(pdev->name, drv->name) == 0);
 }
 
@@ -1475,9 +1493,9 @@ static const struct dev_pm_ops platform_dev_pm_ops = {
 };
 
 const struct bus_type platform_bus_type = {
-	.name		= "platform",
+	.name		= "platform", //指定平台总线类型的名称是 platform
 	.dev_groups	= platform_dev_groups,
-	.match		= platform_match,
+	.match		= platform_match,//platform_match 是 Linux 内核中平台总线的设备与驱动匹配函数用于判断一个平台设备(platform_device)与平台驱动(platform_driver)是否兼容
 	.uevent		= platform_uevent,
 	.probe		= platform_probe,
 	.remove		= platform_remove,
@@ -1509,20 +1527,29 @@ EXPORT_SYMBOL_GPL(platform_find_device_by_driver);
 
 void __weak __init early_platform_cleanup(void) { }
 
+/*
+kernel_init_freeable()
+	do_basic_setup()
+		dreiver_init()
+			platform_bus_init()
+*/
 int __init platform_bus_init(void)
 {
 	int error;
 
-	early_platform_cleanup();
-
-	error = device_register(&platform_bus);
+	early_platform_cleanup(); // 提前清理平台总线相关资源
+	// 注册平台总线设备
+	//步骤一先注册 platform_bus 设备
+	error = device_register(&platform_bus);// 注册平台总线设备
 	if (error) {
-		put_device(&platform_bus);
+		put_device(&platform_bus);// 注册失败，释放平台总线设备
 		return error;
 	}
-	error =  bus_register(&platform_bus_type);
+	//注册平台总线类型
+	//步骤二再注册 platform_bus_type 总线
+	error =  bus_register(&platform_bus_type);// 注册平台总线类型
 	if (error)
-		device_unregister(&platform_bus);
+		device_unregister(&platform_bus);// 注册失败，注销平台总线设备
 
 	return error;
 }

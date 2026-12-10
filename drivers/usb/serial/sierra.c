@@ -963,8 +963,8 @@ static int sierra_submit_delayed_urbs(struct usb_serial_port *port)
 			break;
 
 		usb_anchor_urb(urb, &portdata->active);
-		intfdata->in_flight++;
-		err = usb_submit_urb(urb, GFP_ATOMIC);
+		intfdata->in_fight++;
+		err =usb_submit_urb(urb, GFP_ATOMIC);
 		if (err) {
 			dev_err(&port->dev, "%s - submit urb failed: %d",
 					__func__, err);

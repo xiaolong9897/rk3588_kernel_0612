@@ -62,13 +62,13 @@ enum kobject_action {
 };
 
 struct kobject {
-	const char		*name;
-	struct list_head	entry;
-	struct kobject		*parent;
-	struct kset		*kset;
-	const struct kobj_type	*ktype;
-	struct kernfs_node	*sd; /* sysfs directory entry */
-	struct kref		kref;
+	const char		*name; //表示 kobject 的名称，通常用于在/sys 目录下创建对应的目录
+	struct list_head	entry; //用于将 kobject 链接到父 kobject 的子对象列表中，以建立层次关系
+	struct kobject		*parent; //指向父 kobject，表示 kobject 的层次关系。
+	struct kset		*kset; //指向包含该 kobject 的 kset，用于进一步组织和管理 kobject。
+	const struct kobj_type	*ktype; //指向定义 kobject 类型的 kobj_type 结构体，描述 kobject 的属性和操作。
+	struct kernfs_node	*sd; /* sysfs directory entry */ //指向 sysfs 目录中对应的 kernfs_node
+	struct kref		kref; //用于对 kobject 进行引用计数，确保在不再使用时能够正确释放资源。
 
 	unsigned int state_initialized:1;
 	unsigned int state_in_sysfs:1;
@@ -114,9 +114,10 @@ void kobject_get_ownership(const struct kobject *kobj, kuid_t *uid, kgid_t *gid)
 char *kobject_get_path(const struct kobject *kobj, gfp_t flag);
 
 struct kobj_type {
-	void (*release)(struct kobject *kobj);
-	const struct sysfs_ops *sysfs_ops;
-	const struct attribute_group **default_groups;
+	void (*release)(struct kobject *kobj);  //自定义释放函数
+	const struct sysfs_ops *sysfs_ops; 		//sysfs 属性操作函数
+	// kobj_type结构体中的 attribute 结构体成员是/sys 目录下以文件形式存在的属性
+	const struct attribute_group **default_groups;  //默认 sysfs 属性列表
 	const struct kobj_ns_type_operations *(*child_ns_type)(const struct kobject *kobj);
 	const void *(*namespace)(const struct kobject *kobj);
 	void (*get_ownership)(const struct kobject *kobj, kuid_t *uid, kgid_t *gid);
@@ -168,7 +169,7 @@ struct sock;
 struct kset {
 	struct list_head list;
 	spinlock_t list_lock;
-	struct kobject kobj;
+	struct kobject kobj;//包含 kobject,说明 kset 也会在 sys 目录下对应一个目录
 	const struct kset_uevent_ops *uevent_ops;
 } __randomize_layout;
 

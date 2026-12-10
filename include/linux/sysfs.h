@@ -92,12 +92,13 @@ do {							\
  *		Either attrs or bin_attrs or both must be provided.
  */
 struct attribute_group {
-	const char		*name;
+	const char		*name;	//组的名称，将用做 sysfs 目录的名称
 	umode_t			(*is_visible)(struct kobject *,
 					      struct attribute *, int);
+	//可选的回调函数，用于决定每个属性文件是否可见。如果为 NULL，则所有属性文件都可见。
 	umode_t			(*is_bin_visible)(struct kobject *,
 						  struct bin_attribute *, int);
-	struct attribute	**attrs;
+	struct attribute	**attrs;//指向属性文件数组的指针
 	struct bin_attribute	**bin_attrs;
 };
 
@@ -381,9 +382,11 @@ struct bin_attribute bin_attr_##_name = __BIN_ATTR_SIMPLE_RO(_name, 0444)
 
 #define BIN_ATTR_SIMPLE_ADMIN_RO(_name)					\
 struct bin_attribute bin_attr_##_name = __BIN_ATTR_SIMPLE_RO(_name, 0400)
-
+//sysfs_ops 结构体提供了目录下属性的操作方法
 struct sysfs_ops {
+	//show()函数用于读取一个属性值到用户空间
 	ssize_t	(*show)(struct kobject *, struct attribute *, char *);
+	// store()函数将属性值写入到内核中
 	ssize_t	(*store)(struct kobject *, struct attribute *, const char *, size_t);
 };
 

@@ -15,7 +15,7 @@
 
 #include <linux/spinlock.h>
 #include <linux/refcount.h>
-
+// 引用计数器 kref
 struct kref {
 	refcount_t refcount;
 };
@@ -26,6 +26,7 @@ struct kref {
  * kref_init - initialize object.
  * @kref: object in question.
  */
+// 初始化一个 struct kref 对象，并将引用计数的值初始化为 1。在使用引用计数之前，必须先调用此函数进行初始化。
 static inline void kref_init(struct kref *kref)
 {
 	refcount_set(&kref->refcount, 1);
@@ -40,6 +41,7 @@ static inline unsigned int kref_read(const struct kref *kref)
  * kref_get - increment refcount for object.
  * @kref: object.
  */
+// 增加引用计数，每次调用此函数，引用计数值都会增加 1。
 static inline void kref_get(struct kref *kref)
 {
 	refcount_inc(&kref->refcount);
@@ -59,6 +61,7 @@ static inline void kref_get(struct kref *kref)
  * memory.  Only use the return value if you want to see if the kref is now
  * gone, not present.
  */
+// 减少引用计数，并在引用计数减少到零时调用 release 函数进行资源的释放
 static inline int kref_put(struct kref *kref, void (*release)(struct kref *kref))
 {
 	if (refcount_dec_and_test(&kref->refcount)) {

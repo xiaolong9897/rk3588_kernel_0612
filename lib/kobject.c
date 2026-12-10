@@ -69,7 +69,7 @@ static int create_dir(struct kobject *kobj)
 	const struct kobj_type *ktype = get_ktype(kobj);
 	const struct kobj_ns_type_operations *ops;
 	int error;
-
+	// create_dir()函数实际调用 sysfs_create_dir_ns()函数实际创建目录
 	error = sysfs_create_dir_ns(kobj, kobject_namespace(kobj));
 	if (error)
 		return error;
@@ -222,9 +222,10 @@ static int kobject_add_internal(struct kobject *kobj)
 		return -EINVAL;
 	}
 
-	parent = kobject_get(kobj->parent);
+	parent = kobject_get(kobj->parent);//增加父 kobject 的引用计数，防止父节点在后续操作被释放
 
 	/* join kset if set, use it as parent if we do not already have one */
+	// 处理 kset 相关逻辑
 	if (kobj->kset) {
 		if (!parent)
 			parent = kobject_get(&kobj->kset->kobj);
@@ -237,7 +238,7 @@ static int kobject_add_internal(struct kobject *kobj)
 		 parent ? kobject_name(parent) : "<NULL>",
 		 kobj->kset ? kobject_name(&kobj->kset->kobj) : "<NULL>");
 
-	error = create_dir(kobj);
+	error = create_dir(kobj);//生成 sysfs 目录路径
 	if (error) {
 		kobj_kset_leave(kobj);
 		kobject_put(parent);
@@ -365,13 +366,13 @@ static __printf(3, 0) int kobject_add_varg(struct kobject *kobj,
 {
 	int retval;
 
-	retval = kobject_set_name_vargs(kobj, fmt, vargs);
+	retval = kobject_set_name_vargs(kobj, fmt, vargs);//设置 kobject 的名称
 	if (retval) {
 		pr_err("can not set name properly!\n");
 		return retval;
 	}
-	kobj->parent = parent;
-	return kobject_add_internal(kobj);
+	kobj->parent = parent;//将父节点赋值给 kobject 的 parent 字段
+	return kobject_add_internal(kobj);//执行实际的添加操作
 }
 
 /**
@@ -407,8 +408,7 @@ static __printf(3, 0) int kobject_add_varg(struct kobject *kobj,
  *         when the use of the object is finished in order to properly free
  *         everything.
  */
-int kobject_add(struct kobject *kobj, struct kobject *parent,
-		const char *fmt, ...)
+int kobject_add(struct kobject *kobj, struct kobject *parent,const char *fmt, ...)
 {
 	va_list args;
 	int retval;
@@ -633,6 +633,8 @@ EXPORT_SYMBOL(kobject_del);
  * kobject_get() - Increment refcount for object.
  * @kobj: object.
  */
+
+
 struct kobject *kobject_get(struct kobject *kobj)
 {
 	if (kobj) {
@@ -663,7 +665,7 @@ EXPORT_SYMBOL(kobject_get_unless_zero);
 static void kobject_cleanup(struct kobject *kobj)
 {
 	struct kobject *parent = kobj->parent;
-	const struct kobj_type *t = get_ktype(kobj);
+	const struct kobj_type *t = get_ktype(kobj);//获取 kobject 的类型
 	const char *name = kobj->name;
 
 	pr_debug("'%s' (%p): %s, parent %p\n",
@@ -727,6 +729,10 @@ static void kobject_release(struct kref *kref)
  *
  * Decrement the refcount, and if 0, call kobject_cleanup().
  */
+/*
+	kobject_put()函数调用了内核通用的引用计数管理函数kref_put()函数来释放引用，并设置了释放的回调函数 
+	kobejct_release()，当引用计数为 0 时kobkect_release()就会被调用
+*/
 void kobject_put(struct kobject *kobj)
 {
 	if (kobj) {
@@ -791,10 +797,11 @@ struct kobject *kobject_create_and_add(const char *name, struct kobject *parent)
 	struct kobject *kobj;
 	int retval;
 
-	kobj = kobject_create();
+	kobj = kobject_create();//分配并初始化 kobject
 	if (!kobj)
 		return NULL;
-
+	//调用 kobject_add()函数注册
+	//参数 parent 是传入的父 kobject(可以是 NULL)，参数 name 是当前 kobject 的名称
 	retval = kobject_add(kobj, parent, "%s", name);
 	if (retval) {
 		pr_warn("%s: kobject_add error: %d\n", __func__, retval);

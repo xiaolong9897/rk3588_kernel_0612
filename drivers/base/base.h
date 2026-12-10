@@ -39,22 +39,29 @@
  * bus_type/class to be statically allocated safely.  Nothing outside of the
  * driver core should ever touch these fields.
  */
-struct subsys_private {
-	struct kset subsys;
-	struct kset *devices_kset;
-	struct list_head interfaces;
-	struct mutex mutex;
+/*
+subsys_private 是总线的内核私有数据结构
+包含 sysfs 属性，设备/驱动集合的 kset 等关键成员
 
-	struct kset *drivers_kset;
-	struct klist klist_devices;
-	struct klist klist_drivers;
-	struct blocking_notifier_head bus_notifier;
+*/
+
+
+struct subsys_private {
+	struct kset subsys;//总线子系统集合（管理 sysfs 根目录）
+	struct kset *devices_kset; //设备集合 kset(对应/sys/bus/xxx/devices 目录)
+	struct list_head interfaces; //接口链表
+	struct mutex mutex; //互斥锁
+
+	struct kset *drivers_kset; //驱动集合 kset（对应/sys/bus/xxx/drivers 目录）
+	struct klist klist_devices; //设备链表
+	struct klist klist_drivers; //驱动链表
+	struct blocking_notifier_head bus_notifier; //总线通知头
 	unsigned int drivers_autoprobe:1;
-	const struct bus_type *bus;
+	const struct bus_type *bus; //关联的上层总线类型结构体
 	struct device *dev_root;
 
 	struct kset glue_dirs;
-	const struct class *class;
+	const struct class *class; //设备类指针
 
 	struct lock_class_key lock_key;
 };

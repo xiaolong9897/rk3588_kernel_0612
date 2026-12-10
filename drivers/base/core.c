@@ -3158,23 +3158,23 @@ static void klist_children_put(struct klist_node *n)
  */
 void device_initialize(struct device *dev)
 {
-	dev->kobj.kset = devices_kset;
-	kobject_init(&dev->kobj, &device_ktype);
-	INIT_LIST_HEAD(&dev->dma_pools);
-	mutex_init(&dev->mutex);
+	dev->kobj.kset = devices_kset;//关联全局设备集合
+	kobject_init(&dev->kobj, &device_ktype);//初始化内核对象，绑定设备释放
+	INIT_LIST_HEAD(&dev->dma_pools);//初始化 DMA 池链表头
+	mutex_init(&dev->mutex);//初始化互斥锁
 	lockdep_set_novalidate_class(&dev->mutex);
-	spin_lock_init(&dev->devres_lock);
-	INIT_LIST_HEAD(&dev->devres_head);
-	device_pm_init(dev);
-	set_dev_node(dev, NUMA_NO_NODE);
+	spin_lock_init(&dev->devres_lock);//初始化自旋锁
+	INIT_LIST_HEAD(&dev->devres_head);//初始化设备资源链表头
+	device_pm_init(dev);//初始化电源管理
+	set_dev_node(dev, NUMA_NO_NODE);//初始设备节点号，-1 表示未分配具体设备节点
 	INIT_LIST_HEAD(&dev->links.consumers);
 	INIT_LIST_HEAD(&dev->links.suppliers);
 	INIT_LIST_HEAD(&dev->links.defer_sync);
-	dev->links.status = DL_DEV_NO_DRIVER;
+	dev->links.status = DL_DEV_NO_DRIVER; //初始连接状态是设备未绑定驱动
 #if defined(CONFIG_ARCH_HAS_SYNC_DMA_FOR_DEVICE) || \
     defined(CONFIG_ARCH_HAS_SYNC_DMA_FOR_CPU) || \
     defined(CONFIG_ARCH_HAS_SYNC_DMA_FOR_CPU_ALL)
-	dev->dma_coherent = dma_default_coherent;
+	dev->dma_coherent = dma_default_coherent;//初始连接状态是设备未绑定驱动
 #endif
 	swiotlb_dev_init(dev);
 }
@@ -3574,16 +3574,17 @@ static int device_private_init(struct device *dev)
 int device_add(struct device *dev)
 {
 	struct subsys_private *sp;
-	struct device *parent;
-	struct kobject *kobj;
-	struct class_interface *class_intf;
+	struct device *parent; //指向父设备的指针
+	struct kobject *kobj; //内核对象（用于 sysfs 文件系统的设备节点管理）
+	struct class_interface *class_intf; //设备类接口
 	int error = -EINVAL;
 	struct kobject *glue_dir = NULL;
-
+	// 检查设备的基本信息
+	// 获取设备的引用
 	dev = get_device(dev);
 	if (!dev)
 		goto done;
-
+	//检查设备私有数据结构是否已初始化
 	if (!dev->p) {
 		error = device_private_init(dev);
 		if (error)
@@ -3595,7 +3596,9 @@ int device_add(struct device *dev)
 	 * some day, we need to initialize the name. We prevent reading back
 	 * the name, and force the use of dev_name()
 	 */
+	//静态分配设备的名称初始化
 	if (dev->init_name) {
+		// 初始化设备的名称
 		error = dev_set_name(dev, "%s", dev->init_name);
 		dev->init_name = NULL;
 	}
@@ -3603,7 +3606,9 @@ int device_add(struct device *dev)
 	if (dev_name(dev))
 		error = 0;
 	/* subsystems can specify simple device enumeration */
+	/* 子系统可以指定简单的设备枚举 */
 	else if (dev->bus && dev->bus->dev_name)
+		// 如果设备的名称为空，并且设备所属总线的名称不为空，则设置设备名称
 		error = dev_set_name(dev, "%s%u", dev->bus->dev_name, dev->id);
 	else
 		error = -EINVAL;
@@ -3611,8 +3616,10 @@ int device_add(struct device *dev)
 		goto name_error;
 
 	pr_debug("device: '%s': %s\n", dev_name(dev), __func__);
-
+	// 关联父设备与 sysfs 目录
+	//获取当前设备 dev 的父设备
 	parent = get_device(dev->parent);
+	//获取当前设备在 sysfs 文件系统中的父 kobject
 	kobj = get_device_parent(dev, parent);
 	if (IS_ERR(kobj)) {
 		error = PTR_ERR(kobj);
@@ -3627,6 +3634,9 @@ int device_add(struct device *dev)
 
 	/* first, register with generic layer. */
 	/* we require the name to be set before, and pass NULL */
+
+
+	//将设备的 kobject 添加到 sysfs 文件系统中
 	error = kobject_add(&dev->kobj, dev->kobj.parent, NULL);
 	if (error) {
 		glue_dir = kobj;
@@ -3635,23 +3645,26 @@ int device_add(struct device *dev)
 
 	/* notify platform of device entry */
 	device_platform_notify(dev);
-
+	//在 sysfs 中为设备创建 uevent 属性文件
 	error = device_create_file(dev, &dev_attr_uevent);
 	if (error)
 		goto attrError;
-
+	//为设备添加所属类的符号链接
 	error = device_add_class_symlinks(dev);
 	if (error)
 		goto SymlinkError;
+	//为设备添加自定义属性文件
 	error = device_add_attrs(dev);
 	if (error)
 		goto AttrsError;
+	//将设备添加到其所属的总线
 	error = bus_add_device(dev);
 	if (error)
 		goto BusError;
 	error = dpm_sysfs_add(dev);
 	if (error)
 		goto DPMError;
+	// 步骤四初始化设备的电源管理状态
 	device_pm_add(dev);
 
 	if (MAJOR(dev->devt)) {
@@ -3670,6 +3683,7 @@ int device_add(struct device *dev)
 	 * after dpm_sysfs_add() and before kobject_uevent().
 	 */
 	bus_notify(dev, BUS_NOTIFY_ADD_DEVICE);
+	// 步骤五发送 add 类型的 uevent 事件
 	kobject_uevent(&dev->kobj, KOBJ_ADD);
 
 	/*
@@ -3688,7 +3702,7 @@ int device_add(struct device *dev)
 		dev->fwnode->dev = dev;
 		fw_devlink_link_device(dev);
 	}
-
+	// 步骤六调用 bus_probe_device()函数触发总线的驱动匹配逻辑
 	bus_probe_device(dev);
 
 	/*

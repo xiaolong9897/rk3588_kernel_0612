@@ -93,13 +93,12 @@ static struct file_system_type sysfs_fs_type = {
 	.kill_sb		= sysfs_kill_sb,
 	.fs_flags		= FS_USERNS_MOUNT,
 };
-
+//sysfs 文件系统
 int __init sysfs_init(void)
 {
 	int err;
 
-	sysfs_root = kernfs_create_root(NULL, KERNFS_ROOT_EXTRA_OPEN_PERM_CHECK,
-					NULL);
+	sysfs_root = kernfs_create_root(NULL, KERNFS_ROOT_EXTRA_OPEN_PERM_CHECK,NULL);
 	if (IS_ERR(sysfs_root))
 		return PTR_ERR(sysfs_root);
 
