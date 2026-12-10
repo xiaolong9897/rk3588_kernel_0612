@@ -57,23 +57,32 @@ struct pinctrl_gpio_range;
  *	the pin request.
  */
 struct pinmux_ops {
+	//查看是否可以将某个引脚设置为可用于复用
 	int (*request) (struct pinctrl_dev *pctldev, unsigned int offset);
+	//request() 回调的反向函数，在请求后释放引脚
 	int (*free) (struct pinctrl_dev *pctldev, unsigned int offset);
+	//返回 function 的数量
 	int (*get_functions_count) (struct pinctrl_dev *pctldev);
+	//返回 function 的名称
 	const char *(*get_function_name) (struct pinctrl_dev *pctldev,
 					  unsigned int selector);
+	//返回与 function 关联的 group
 	int (*get_function_groups) (struct pinctrl_dev *pctldev,
 				    unsigned int selector,
 				    const char * const **groups,
 				    unsigned int *num_groups);
+	//设置引脚的复用功能		
 	int (*set_mux) (struct pinctrl_dev *pctldev, unsigned int func_selector,
 			unsigned int group_selector);
+	//请求并启用 gpio
 	int (*gpio_request_enable) (struct pinctrl_dev *pctldev,
 				    struct pinctrl_gpio_range *range,
 				    unsigned int offset);
+	//在特定引脚上释放 GPIO 复用
 	void (*gpio_disable_free) (struct pinctrl_dev *pctldev,
 				   struct pinctrl_gpio_range *range,
 				   unsigned int offset);
+	//设置 gpio 方向
 	int (*gpio_set_direction) (struct pinctrl_dev *pctldev,
 				   struct pinctrl_gpio_range *range,
 				   unsigned int offset,

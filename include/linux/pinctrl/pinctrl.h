@@ -53,9 +53,10 @@ struct pingroup {
  * @name: a name for this pin
  * @drv_data: driver-defined per-pin data. pinctrl core does not touch this
  */
+//管脚的描述
 struct pinctrl_pin_desc {
-	unsigned int number;
-	const char *name;
+	unsigned int number;	//编号
+	const char *name;		//描述
 	void *drv_data;
 };
 
@@ -106,18 +107,20 @@ struct pinctrl_gpio_range {
  *	not support device tree.
  */
 struct pinctrl_ops {
-	int (*get_groups_count) (struct pinctrl_dev *pctldev);
+	int (*get_groups_count) (struct pinctrl_dev *pctldev); //获取设备数中设备数有多少(使用了多少个group)
 	const char *(*get_group_name) (struct pinctrl_dev *pctldev,
 				       unsigned int selector);
 	int (*get_group_pins) (struct pinctrl_dev *pctldev,
 			       unsigned int selector,
 			       const unsigned int **pins,
-			       unsigned int *num_pins);
+			       unsigned int *num_pins);//获取指定group对应的管脚本
 	void (*pin_dbg_show) (struct pinctrl_dev *pctldev, struct seq_file *s,
-			      unsigned int offset);
+			      unsigned int offset);//在调试信息中输出指定引脚对应的引脚信息
+	// 根据给定的设备树节点，创建与之相关联的 Pin Control 映射
 	int (*dt_node_to_map) (struct pinctrl_dev *pctldev,
 			       struct device_node *np_config,
 			       struct pinctrl_map **map, unsigned int *num_maps);
+	//释放之前通过 dt_node_to_map 创建的Pin Control 映射
 	void (*dt_free_map) (struct pinctrl_dev *pctldev,
 			     struct pinctrl_map *map, unsigned int num_maps);
 };
@@ -147,13 +150,19 @@ struct pinctrl_ops {
  *	sometimes necessary to ascertain the right suspend/resume order for
  *	example.
  */
+
 struct pinctrl_desc {
-	const char *name;
-	const struct pinctrl_pin_desc *pins;
-	unsigned int npins;
-	const struct pinctrl_ops *pctlops;
-	const struct pinmux_ops *pmxops;
-	const struct pinconf_ops *confops;
+	const char *name;						//引脚控制器的名称
+	const struct pinctrl_pin_desc *pins;	//引脚描述符数组
+	unsigned int npins;						//引脚描述符数组的大小
+	/*
+		pctlops 是引脚控制相关的函数操作集;
+		pmxops  是引脚复用控制的函数操作集;
+		confops 是配置引脚电气特性的函数操作集
+	*/
+	const struct pinctrl_ops *pctlops;		//引脚控制操作函数指针
+	const struct pinmux_ops *pmxops;		//引脚复用操作函数指针
+	const struct pinconf_ops *confops;		//引脚配置操作函数指针
 	struct module *owner;
 #ifdef CONFIG_GENERIC_PINCONF
 	unsigned int num_custom_params;

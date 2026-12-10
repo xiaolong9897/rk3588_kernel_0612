@@ -2022,6 +2022,12 @@ static int pinctrl_check_ops(struct pinctrl_dev *pctldev)
  * @dev: parent device for this pin controller
  * @driver_data: private pin controller data for this pin controller
  */
+/*
+	struct rockchip_pinctrl *类型的结构体指针变量 info，左值
+	pctldev 为要注册的引脚控制设备（pin controller device），至此两个数据结构建立起了关联，
+	因此接可以通过 pctldev 对 rockchip_pinctrl 中的数据进行访问。记住此结论即可。
+
+*/
 static struct pinctrl_dev *
 pinctrl_init_controller(struct pinctrl_desc *pctldesc, struct device *dev,
 			void *driver_data)
@@ -2039,22 +2045,24 @@ pinctrl_init_controller(struct pinctrl_desc *pctldesc, struct device *dev,
 		return ERR_PTR(-ENOMEM);
 
 	/* Initialize pin control device struct */
-	pctldev->owner = pctldesc->owner;
-	pctldev->desc = pctldesc;
-	pctldev->driver_data = driver_data;
-	INIT_RADIX_TREE(&pctldev->pin_desc_tree, GFP_KERNEL);
+	/* 初始化引脚控制设备结构体 */
+	pctldev->owner = pctldesc->owner; // 设置所有者
+	pctldev->desc = pctldesc; // 设置描述符
+	pctldev->driver_data = driver_data; // 设置驱动程序数据
+	INIT_RADIX_TREE(&pctldev->pin_desc_tree, GFP_KERNEL); // 初始化引脚描述符树
 #ifdef CONFIG_GENERIC_PINCTRL_GROUPS
-	INIT_RADIX_TREE(&pctldev->pin_group_tree, GFP_KERNEL);
+	INIT_RADIX_TREE(&pctldev->pin_group_tree, GFP_KERNEL); // 初始化引脚组树
 #endif
 #ifdef CONFIG_GENERIC_PINMUX_FUNCTIONS
-	INIT_RADIX_TREE(&pctldev->pin_function_tree, GFP_KERNEL);
+	INIT_RADIX_TREE(&pctldev->pin_function_tree, GFP_KERNEL); // 初始化引脚功能树
 #endif
-	INIT_LIST_HEAD(&pctldev->gpio_ranges);
-	INIT_LIST_HEAD(&pctldev->node);
-	pctldev->dev = dev;
-	mutex_init(&pctldev->mutex);
+	INIT_LIST_HEAD(&pctldev->gpio_ranges); // 初始化 GPIO 范围链表
+	INIT_LIST_HEAD(&pctldev->node);// 初始化节点链表
+	pctldev->dev = dev;// 设置设备指针
+	mutex_init(&pctldev->mutex);// 初始化互斥锁
 
 	/* check core ops for sanity */
+	/* 检查核心操作函数的有效性 */
 	ret = pinctrl_check_ops(pctldev);
 	if (ret) {
 		dev_err(dev, "pinctrl ops lacks necessary functions\n");
@@ -2062,6 +2070,7 @@ pinctrl_init_controller(struct pinctrl_desc *pctldesc, struct device *dev,
 	}
 
 	/* If we're implementing pinmuxing, check the ops for sanity */
+	/* 如果实现了引脚复用功能，检查操作函数的有效性 */
 	if (pctldesc->pmxops) {
 		ret = pinmux_check_ops(pctldev);
 		if (ret)
@@ -2069,6 +2078,7 @@ pinctrl_init_controller(struct pinctrl_desc *pctldesc, struct device *dev,
 	}
 
 	/* If we're implementing pinconfig, check the ops for sanity */
+	/* 如果实现了引脚配置功能，检查操作函数的有效性 */
 	if (pctldesc->confops) {
 		ret = pinconf_check_ops(pctldev);
 		if (ret)
@@ -2076,6 +2086,7 @@ pinctrl_init_controller(struct pinctrl_desc *pctldesc, struct device *dev,
 	}
 
 	/* Register all the pins */
+	/* 注册所有引脚 */
 	dev_dbg(dev, "try to register %d pins ...\n",  pctldesc->npins);
 	ret = pinctrl_register_pins(pctldev, pctldesc->pins, pctldesc->npins);
 	if (ret) {
@@ -2175,11 +2186,11 @@ struct pinctrl_dev *pinctrl_register(struct pinctrl_desc *pctldesc,
 {
 	struct pinctrl_dev *pctldev;
 	int error;
-
+	// 初始化 pinctrl 控制器
 	pctldev = pinctrl_init_controller(pctldesc, dev, driver_data);
 	if (IS_ERR(pctldev))
 		return pctldev;
-
+	// 启用 pinctrl 控制器
 	error = pinctrl_enable(pctldev);
 	if (error) {
 		pinctrl_uninit_controller(pctldev, pctldesc);

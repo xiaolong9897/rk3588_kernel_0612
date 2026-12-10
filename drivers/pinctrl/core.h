@@ -51,13 +51,16 @@ struct pinctrl_state;
  */
 struct pinctrl_dev {
 	struct list_head node;
-	struct pinctrl_desc *desc;
-	struct radix_tree_root pin_desc_tree;
-#ifdef CONFIG_GENERIC_PINCTRL_GROUPS
+	/* 
+		通过该成员可以把 pinctrl_dev 添加到全局链表 pinctrldev_list 中 
+	*/
+	struct pinctrl_desc *desc; /* pin controller */
+	struct radix_tree_root pin_desc_tree; /* 存储此 pincontroller 下每个 pin 对应的 radix树 */
+#ifdef CONFIG_GENERIC_PINCTRL_GROUPS /* 可选*/
 	struct radix_tree_root pin_group_tree;
 	unsigned int num_groups;
 #endif
-#ifdef CONFIG_GENERIC_PINMUX_FUNCTIONS
+#ifdef CONFIG_GENERIC_PINMUX_FUNCTIONS /* 可选*/
 	struct radix_tree_root pin_function_tree;
 	unsigned int num_functions;
 #endif
@@ -65,10 +68,10 @@ struct pinctrl_dev {
 	struct device *dev;
 	struct module *owner;
 	void *driver_data;
-	struct pinctrl *p;
-	struct pinctrl_state *hog_default;
-	struct pinctrl_state *hog_sleep;
-	struct mutex mutex;
+	struct pinctrl *p;						/* pinctrl_get(dev) 结果 */
+	struct pinctrl_state *hog_default; 		/* 引脚的默认状态 */
+	struct pinctrl_state *hog_sleep;		/* 引脚的睡眠状态 */
+	struct mutex mutex;  	
 #ifdef CONFIG_DEBUG_FS
 	struct dentry *device_root;
 #endif

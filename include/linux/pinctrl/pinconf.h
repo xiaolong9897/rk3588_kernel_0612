@@ -37,31 +37,31 @@ struct seq_file;
  */
 struct pinconf_ops {
 #ifdef CONFIG_GENERIC_PINCONF
-	bool is_generic;
+	bool is_generic; // 是否为通用引脚配置操作
 #endif
 	int (*pin_config_get) (struct pinctrl_dev *pctldev,
 			       unsigned int pin,
-			       unsigned long *config);
+			       unsigned long *config);// 获取引脚配置信息
 	int (*pin_config_set) (struct pinctrl_dev *pctldev,
 			       unsigned int pin,
 			       unsigned long *configs,
-			       unsigned int num_configs);
+			       unsigned int num_configs);// 设置引脚配置信息
 	int (*pin_config_group_get) (struct pinctrl_dev *pctldev,
 				     unsigned int selector,
-				     unsigned long *config);
+				     unsigned long *config);// 设置引脚组配置信息
 	int (*pin_config_group_set) (struct pinctrl_dev *pctldev,
 				     unsigned int selector,
 				     unsigned long *configs,
-				     unsigned int num_configs);
+				     unsigned int num_configs);// 解析和修改引脚配置的调试函数
 	void (*pin_config_dbg_show) (struct pinctrl_dev *pctldev,
 				     struct seq_file *s,
-				     unsigned int offset);
+				     unsigned int offset);// 调试函数，显示引脚组配置信息
 	void (*pin_config_group_dbg_show) (struct pinctrl_dev *pctldev,
 					   struct seq_file *s,
-					   unsigned int selector);
+					   unsigned int selector);// 调试函数，显示引脚配置的具体信息
 	void (*pin_config_config_dbg_show) (struct pinctrl_dev *pctldev,
 					    struct seq_file *s,
-					    unsigned long config);
+					    unsigned long config);// 调试函数，显示引脚配置的具体信息
 };
 
 #endif /* __LINUX_PINCTRL_PINCONF_H */

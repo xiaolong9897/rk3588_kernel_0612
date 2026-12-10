@@ -410,20 +410,24 @@ struct rockchip_mux_route_data {
 };
 
 struct rockchip_pin_ctrl {
-	struct rockchip_pin_bank	*pin_banks;
-	u32				nr_banks;
-	u32				nr_pins;
-	char				*label;
-	enum rockchip_pinctrl_type	type;
+	/* 引脚（Bank）信息 */
+	struct rockchip_pin_bank	*pin_banks; // 指向 bank 的结构体指针，如 GPIO0 一组 gpio 就4是看作是一个 bank
+	u32				nr_banks;				// bank 的数量
+	u32				nr_pins;				// 控制器管理的总引脚数			
+	char				*label;				// 控制器名称标识（如 "RK3568 pinctrl Control"）
+	/* 硬件类型标识 */
+	enum rockchip_pinctrl_type	type;		// 芯片平台类型（如 RK3568/RK3399）
+	/* 寄存器偏移量配置 */
 	int				grf_mux_offset;
 	int				pmu_mux_offset;
 	int				grf_drv_offset;
 	int				pmu_drv_offset;
+	/* 特殊引脚复用配置 */
 	struct rockchip_mux_recalced_data *iomux_recalced;
 	u32				niomux_recalced;
 	struct rockchip_mux_route_data *iomux_routes;
 	u32				niomux_routes;
-
+	/* 电气属性计算函数 */
 	int	(*pull_calc_reg)(struct rockchip_pin_bank *bank,
 				 int pin_num, struct regmap **regmap,
 				 int *reg, u8 *bit);
@@ -463,6 +467,9 @@ struct rockchip_pin_deferred {
  * @npins: number of pins included in this group.
  * @data: local pin configuration
  */
+/*
+	指向 struct rockchip_pin_group 结构体类型的指针。该结构体表示一个引脚复用功能的引脚组
+*/
 struct rockchip_pin_group {
 	const char			*name;
 	unsigned int			npins;
@@ -476,28 +483,31 @@ struct rockchip_pin_group {
  * @groups: one or more names of pin groups that provide this function.
  * @ngroups: number of groups included in @groups.
  */
+// 指向 struct rockchip_pmx_func 结构体类型的指针。该结构体表示引脚可以设置的不同复用
 struct rockchip_pmx_func {
 	const char		*name;
 	const char		**groups;
 	u8			ngroups;
 };
-
+//struct pinctrl_desc 结构体可以看作是的 struct rockchip_pinctrl 结构体的父类
 struct rockchip_pinctrl {
-	struct regmap			*regmap_base;
-	int				reg_size;
-	struct regmap			*regmap_pull;
-	struct regmap			*regmap_pmu;
+	struct regmap			*regmap_base;		// 基本寄存器映射指针
+	int						reg_size; 			// 寄存器大小
+	struct regmap			*regmap_pull;		// 拉取寄存器映射指针
+	struct regmap			*regmap_pmu;		// 电源管理单元寄存器映射指针
 	struct regmap			*regmap_sys_grf;
 	struct regmap			*regmap_ioc1;
 	struct regmap			*regmap_rmio;
-	struct device			*dev;
-	struct rockchip_pin_ctrl	*ctrl;
-	struct pinctrl_desc		pctl;
-	struct pinctrl_dev		*pctl_dev;
-	struct rockchip_pin_group	*groups;
-	unsigned int			ngroups;
-	struct rockchip_pmx_func	*functions;
-	unsigned int			nfunctions;
+	struct device			*dev;				// 设备指针
+	struct rockchip_pin_ctrl	*ctrl;			// 瑞芯微芯片引脚控制器指针
+	struct pinctrl_desc		pctl;				// 引脚控制器描述符
+
+	struct pinctrl_dev		*pctl_dev;			// 引脚控制器设备指针
+
+	struct rockchip_pin_group	*groups;		// 瑞芯微芯片引脚组指针
+	unsigned int			ngroups;			// 引脚组数量
+	struct rockchip_pmx_func	*functions;		// 瑞芯微芯片引脚功能指针
+	unsigned int			nfunctions;			// 引脚功能数量
 };
 
 #if IS_ENABLED(CONFIG_PINCTRL_ROCKCHIP)

@@ -209,8 +209,7 @@ gpiod_get_index(struct device *dev,
 }
 
 static inline struct gpio_desc *__must_check
-gpiod_get_optional(struct device *dev, const char *con_id,
-		   enum gpiod_flags flags)
+gpiod_get_optional(struct device *dev, const char *con_id,enum gpiod_flags flags)
 {
 	return NULL;
 }
