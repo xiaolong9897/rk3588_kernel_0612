@@ -574,9 +574,9 @@ static int call_driver_probe(struct device *dev, const struct device_driver *drv
 	int ret = 0;
 
 	if (dev->bus->probe)
-		ret = dev->bus->probe(dev);
+		ret = dev->bus->probe(dev); // 如果总线的探测函数存在，则调用总线的探测函数
 	else if (drv->probe)
-		ret = drv->probe(dev);
+		ret = drv->probe(dev); // 否则调用驱动程序的探测函数
 
 	switch (ret) {
 	case 0:
@@ -629,10 +629,12 @@ static int really_probe(struct device *dev, const struct device_driver *drv)
 	}
 
 re_probe:
-	device_set_driver(dev, drv);
+	device_set_driver(dev, drv);// 将设备的驱动程序指针设置为当前驱动
 
 	/* If using pinctrl, bind pins now before probing */
-	ret = pinctrl_bind_pins(dev);
+	/* 如果使用了 pinctrl，在探测之前绑定引脚 */
+	//	“drivers/base/pinctrl.c”
+	ret = pinctrl_bind_pins(dev);// 绑定设备的引脚 
 	if (ret)
 		goto pinctrl_bind_failed;
 

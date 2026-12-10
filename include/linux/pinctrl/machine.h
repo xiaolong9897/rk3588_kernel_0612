@@ -16,11 +16,11 @@
 #include <linux/pinctrl/pinctrl-state.h>
 
 enum pinctrl_map_type {
-	PIN_MAP_TYPE_INVALID,
-	PIN_MAP_TYPE_DUMMY_STATE,
-	PIN_MAP_TYPE_MUX_GROUP,
-	PIN_MAP_TYPE_CONFIGS_PIN,
-	PIN_MAP_TYPE_CONFIGS_GROUP,
+	PIN_MAP_TYPE_INVALID, //无效的映射类型
+	PIN_MAP_TYPE_DUMMY_STATE,//虚拟映射（不需要对具体硬件操作时使用，比如默认状态的空实现）引脚进行复用功能配置。
+	PIN_MAP_TYPE_MUX_GROUP,//引脚组复用功能映射类型
+	PIN_MAP_TYPE_CONFIGS_PIN,//单个引脚电气属性配置映射类型
+	PIN_MAP_TYPE_CONFIGS_GROUP,//引脚组电气属性配置映射类型
 };
 
 /**
@@ -65,14 +65,22 @@ struct pinctrl_map_configs {
  * @data: Data specific to the mapping type
  */
 struct pinctrl_map {
-	const char *dev_name;
-	const char *name;
-	enum pinctrl_map_type type;
-	const char *ctrl_dev_name;
+	const char *dev_name; // 设备名称
+	const char *name; // 映射名称
+	enum pinctrl_map_type type; // 映射类型
+	const char *ctrl_dev_name;// 控制设备名称
+	//特别注意，这里是 union 类型，说明 pinctrl_map 
+	//结构体可以保存/映射复用信息或者是配置信
+
+
+
 	union {
-		struct pinctrl_map_mux mux;
-		struct pinctrl_map_configs configs;
+		struct pinctrl_map_mux mux;// 复用数据
+		struct pinctrl_map_configs configs;// 配置数据
 	} data;
+
+
+
 };
 
 /* Convenience macros to create mapping table entries */

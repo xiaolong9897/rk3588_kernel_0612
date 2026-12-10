@@ -1089,6 +1089,8 @@ static struct pinctrl *create_pinctrl(struct device *dev,
 		 *
 		 * Thus we must skip map that is for this device but is served
 		 * by other device.
+		 * 如果 pctldev 不为空，我们正在声明它的独占使用权，这意味着它自己提供了该设置。
+		 * 因此，我们必须跳过适用于此设备但由其他设备提供的映射。
 		 */
 		if (pctldev &&
 		    strcmp(dev_name(pctldev->dev), map->ctrl_dev_name))

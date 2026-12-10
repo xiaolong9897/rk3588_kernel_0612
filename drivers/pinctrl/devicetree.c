@@ -199,7 +199,7 @@ static int dt_remember_dummy_state(struct pinctrl *p, const char *statename)
 
 int pinctrl_dt_to_map(struct pinctrl *p, struct pinctrl_dev *pctldev)
 {
-	struct device_node *np = p->dev->of_node;
+	struct device_node *np = p->dev->of_node; // 获取 pinctrl 关联设备的设备树节点
 	int state, ret;
 	char *propname;
 	struct property *prop;
@@ -210,6 +210,7 @@ int pinctrl_dt_to_map(struct pinctrl *p, struct pinctrl_dev *pctldev)
 	struct device_node *np_config;
 
 	/* CONFIG_OF enabled, p->dev not instantiated from DT */
+	/* 如果 CONFIG_OF 启用，且 p->dev 不是从设备树实例化而来 */
 	if (!np) {
 		if (of_have_populated_dt())
 			dev_dbg(p->dev,
@@ -218,17 +219,20 @@ int pinctrl_dt_to_map(struct pinctrl *p, struct pinctrl_dev *pctldev)
 	}
 
 	/* We may store pointers to property names within the node */
+	/* 节点内部存储属性名称的指针 */
 	of_node_get(np);
 
 	/* For each defined state ID */
+	/* 便利每个定义的状态*/
 	for (state = 0; ; state++) {
 		/* Retrieve the pinctrl-* property */
-		propname = kasprintf(GFP_KERNEL, "pinctrl-%d", state);
+		/* 获取 pinctrl-* 属性 */
+		propname = kasprintf(GFP_KERNEL, "pinctrl-%d", state);//构造属性名称，如 pinctrl-0
 		if (!propname) {
 			ret = -ENOMEM;
 			goto err;
 		}
-		prop = of_find_property(np, propname, &size);
+		prop = of_find_property(np, propname, &size);//查找对应的属性，如 pinctrl-0
 		kfree(propname);
 		if (!prop) {
 			if (state == 0) {
@@ -237,12 +241,12 @@ int pinctrl_dt_to_map(struct pinctrl *p, struct pinctrl_dev *pctldev)
 			}
 			break;
 		}
-		list = prop->value;
-		size /= sizeof(*list);
+		list = prop->value;//获取属性值
+		size /= sizeof(*list);//计算属性值的大小
 
 		/* Determine whether pinctrl-names property names the state */
-		ret = of_property_read_string_index(np, "pinctrl-names",
-						    state, &statename);
+		/* 判断 pinctrl-names 属性是否命名了该状态 */
+		ret = of_property_read_string_index(np, "pinctrl-names",state, &statename);
 		/*
 		 * If not, statename is just the integer state ID. But rather
 		 * than dynamically allocate it and have to free it later,

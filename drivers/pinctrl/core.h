@@ -88,12 +88,12 @@ struct pinctrl_dev {
  * @users: reference count
  */
 struct pinctrl {
-	struct list_head node;
-	struct device *dev;
-	struct list_head states;
-	struct pinctrl_state *state;
-	struct list_head dt_maps;
-	struct kref users;
+	struct list_head node;		 // 用于将 pinctrl 添加到全局列表的链表节点
+	struct device *dev; 		 // 关联的设备
+	struct list_head states; 	 // 存储引脚配置状态的链表，用于跟踪不同的引脚配置状态
+	struct pinctrl_state *state; // 当前应用的引脚配置状态
+	struct list_head dt_maps;	 // 存储设备树中定义的引脚映射信息的链表
+	struct kref users;			 // 引脚控制器的引用计数，用于跟踪引脚控制器的引用数量
 };
 
 /**
@@ -191,9 +191,9 @@ struct pin_desc {
  * @num_maps: the number of entries in @maps
  */
 struct pinctrl_maps {
-	struct list_head node;
-	const struct pinctrl_map *maps;
-	unsigned int num_maps;
+	struct list_head node; 			// 链表节点
+	const struct pinctrl_map *maps; // 指向映射数组的指针
+	unsigned int num_maps;			// 映射数组中的映射数量
 };
 
 #ifdef CONFIG_GENERIC_PINCTRL_GROUPS

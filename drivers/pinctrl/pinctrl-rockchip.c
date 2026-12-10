@@ -399,7 +399,7 @@ static int rockchip_dt_node_to_map(struct pinctrl_dev *pctldev,
 	const struct rockchip_pin_group *grp;
 	// 设备指针
 	struct device *dev = info->dev;
-	struct pinctrl_map *new_map;
+	struct pinctrl_map *new_map;// 用来保存被映射的 pinctrl_map
 	// 父节点指针
 	struct device_node *parent;
 	// 映射数量，默认为 1
@@ -410,6 +410,10 @@ static int rockchip_dt_node_to_map(struct pinctrl_dev *pctldev,
 	 * config maps for pins
 	 */
 	/* 查找 group */
+	/*
+		通过节点名称获取对应的 group，本质获取了 struct rockchip_pinctrl *info,结构体中的 group，因为这
+		个结构体中保存了 group，func 等这些信息
+	*/
 	grp = pinctrl_name_to_group(info, np->name);
 	if (!grp) {
 		// 如果找不到 group，打印错误信息
@@ -417,14 +421,16 @@ static int rockchip_dt_node_to_map(struct pinctrl_dev *pctldev,
 		return -EINVAL;
 	}
 	// 计算要转换的数量
-	map_num += grp->npins;
+	map_num += grp->npins;// 把 group 中的引脚数量保存到 map_num 中
 	// 分配内存空间用于存储转换后的pinctrl_map
 	new_map = kcalloc(map_num, sizeof(*new_map), GFP_KERNEL);
+	// 分配内存空间用于存储映射的pinctrl_map
 	if (!new_map)
 		return -ENOMEM;
-	*map = new_map;
-	*num_maps = map_num;
+	*map = new_map;// 将分配好内存的 pinctrl_map 赋值给输出参数
+	*num_maps = map_num;// 将映射数量,即 pinctrl_map 数量赋值给输出参数
 	/* create mux map */
+	/* 创建复用映射 */
 	parent = of_get_parent(np); // 获取节点的父节点
 	if (!parent) {
 		kfree(new_map); // 如果父节点不存在，释放内存空间
@@ -445,7 +451,7 @@ static int rockchip_dt_node_to_map(struct pinctrl_dev *pctldev,
 		new_map[i].data.configs.configs = grp->data[i].configs;
 		// 配置信息数量为 group 中该引脚的配置数量
 		new_map[i].data.configs.num_configs = grp->data[i].nconfigs;
-	}
+	} 
 	dev_dbg(dev, "maps: function %s group %s num %d\n",
 		(*map)->data.mux.function, (*map)->data.mux.group, map_num);
 	// 返回成功标志

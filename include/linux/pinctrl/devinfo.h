@@ -34,12 +34,12 @@ struct pinctrl;
  * @idle_state: the state at idle (runtime suspend) time, if found
  */
 struct dev_pin_info {
-	struct pinctrl *p;
-	struct pinctrl_state *default_state;
-	struct pinctrl_state *init_state;
+	struct pinctrl *p;	
+	struct pinctrl_state *default_state;// 默认状态指针
+	struct pinctrl_state *init_state;// 初始化状态指针
 #ifdef CONFIG_PM
-	struct pinctrl_state *sleep_state;
-	struct pinctrl_state *idle_state;
+	struct pinctrl_state *sleep_state; // 睡眠状态指针（仅在支持电源管理时可用
+	struct pinctrl_state *idle_state;  // 空闲状态指针（仅在支持电源管理时可用）
 #endif
 };
 

@@ -602,33 +602,37 @@ struct device_physical_location {
  * a higher-level representation of the device.
  */
 struct device {
-	struct kobject kobj;
-	struct device		*parent;
+	struct kobject kobj;			// 内核对象，用于设备的管理
+	struct device		*parent;	// 指向父设备的指针
 
-	struct device_private	*p;
+	struct device_private	*p;		// 指向父设备的指针
 
-	const char		*init_name; /* initial name of the device */
-	const struct device_type *type;
-
+	const char		*init_name; /* initial name of the device */// 设备的初始名称
+	const struct device_type *type;	// 设备类型
+	// 设备所在的总线类型
 	const struct bus_type	*bus;	/* type of bus device is on */
+	// 分配该设备的驱动程序
 	struct device_driver *driver;	/* which driver has allocated this
 					   device */
+	// 平台特定的数据
 	void		*platform_data; //平台私有数据的通用指针 /* Platform specific data, device core doesn't touch it */
+	// 驱动程序的数据，使用 dev_set/get_drvdata 来设置和获取
 	void		*driver_data;	/* Driver data, set and get with  dev_set_drvdata/dev_get_drvdata */
-	struct mutex		mutex;	/* mutex to synchronize calls to
+	// 互斥锁，用于同步对驱动程序的调用
+	struct mutex		mutex;	/* mutex to synchronize calls to 
 					 * its driver.
 					 */
 
 	struct dev_links_info	links;
 	struct dev_pm_info	power;
-	struct dev_pm_domain	*pm_domain;
+	struct dev_pm_domain	*pm_domain;	// 设备的通用 MSI IRQ 域
 
 #ifdef CONFIG_ENERGY_MODEL
 	struct em_perf_domain	*em_pd;
 #endif
 
 #ifdef CONFIG_PINCTRL
-	struct dev_pin_info	*pins;
+	struct dev_pin_info	*pins;			// 设备的引脚信息
 #endif
 	struct dev_msi_info	msi;
 #ifdef CONFIG_ARCH_HAS_DMA_OPS
