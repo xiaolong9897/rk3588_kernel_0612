@@ -654,6 +654,14 @@ EXPORT_SYMBOL_GPL(platform_device_add_data);
  * This is part 2 of platform_device_register(), though may be called
  * separately _iff_ pdev was allocated by platform_device_alloc().
  */
+
+ /*
+ 当通过 platform_device_register()注册设备时，其 dev.parent 会默认设置为
+&platform_bus。platform_bus 设备注册后，会在 sysfs 中创建/sys/devices/platform 目录，所有
+平台设备的 sysfs 节点都会在/sys/devices/platform 下创建子目录，所以在 platform_bus_init()中
+先注册设备后注册总线的顺序，目的是先构建 platform 顶层目录。
+ 
+ */
 int platform_device_add(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev; 
