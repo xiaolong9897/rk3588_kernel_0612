@@ -103,9 +103,9 @@ struct pinctrl {
  * @settings: a list of settings for this state
  */
 struct pinctrl_state {
-	struct list_head node;
-	const char *name;
-	struct list_head settings;
+	struct list_head node;		// 链表节点
+	const char *name;			// 状态对象的名称
+	struct list_head settings;	// 设置对象链表，包含该状态的所有设置对象
 };
 
 /**
@@ -142,13 +142,13 @@ struct pinctrl_setting_configs {
  * @data: Data specific to the setting type
  */
 struct pinctrl_setting {
-	struct list_head node;
-	enum pinctrl_map_type type;
+	struct list_head node; // 链表节点，
+	enum pinctrl_map_type type; // 映射类型，表示设置对象的类型
 	struct pinctrl_dev *pctldev;
-	const char *dev_name;
+	const char *dev_name; // 设备名称字符串指针
 	union {
-		struct pinctrl_setting_mux mux;
-		struct pinctrl_setting_configs configs;
+		struct pinctrl_setting_mux mux; // 复用组映射类型的数据结构
+		struct pinctrl_setting_configs configs; // 配置映射类型的数据结构
 	} data;
 };
 

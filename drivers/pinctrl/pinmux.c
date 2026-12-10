@@ -345,30 +345,37 @@ static int pinmux_func_name_to_selector(struct pinctrl_dev *pctldev,
 
 	return -EINVAL;
 }
-
+/**
+	* pinmux_map_to_setting - 将引脚映射转换为设置对象
+	*
+	* @map: 引脚映射结构指针
+	* @setting: 引脚设置结构指针
+	*
+	* 返回值：0 表示转换成功，负值表示转换失败
+*/
 int pinmux_map_to_setting(const struct pinctrl_map *map,
 			  struct pinctrl_setting *setting)
 {
-	struct pinctrl_dev *pctldev = setting->pctldev;
-	const struct pinmux_ops *pmxops = pctldev->desc->pmxops;
-	char const * const *groups;
-	unsigned int num_groups;
+	struct pinctrl_dev *pctldev = setting->pctldev;// 获取引脚控制设备指针
+	const struct pinmux_ops *pmxops = pctldev->desc->pmxops;// 获取引脚复用操作指针
+	char const * const *groups;// 引脚复用组数组
+	unsigned int num_groups;// 引脚复用组数量
 	int ret;
-	const char *group;
+	const char *group;// 引脚复用组名称
 
 	if (!pmxops) {
 		dev_err(pctldev->dev, "does not support mux function\n");
 		return -EINVAL;
 	}
-
+	// 将复用函数名称转换为选择器
 	ret = pinmux_func_name_to_selector(pctldev, map->data.mux.function);
 	if (ret < 0) {
 		dev_err(pctldev->dev, "invalid function %s in map table\n",
 			map->data.mux.function);
 		return ret;
 	}
-	setting->data.mux.func = ret;
-
+	setting->data.mux.func = ret;// 设置设置对象的复用函数选择器
+	// 查询函数对应的复用组信息
 	ret = pmxops->get_function_groups(pctldev, setting->data.mux.func,
 					  &groups, &num_groups);
 	if (ret < 0) {
@@ -394,7 +401,7 @@ int pinmux_map_to_setting(const struct pinctrl_map *map,
 	} else {
 		group = groups[0];
 	}
-
+	// 获取复用组的选择器
 	ret = pinctrl_get_group_selector(pctldev, group);
 	if (ret < 0) {
 		dev_err(pctldev->dev, "invalid group %s in map table\n",
@@ -413,6 +420,7 @@ void pinmux_free_setting(const struct pinctrl_setting *setting)
 
 int pinmux_enable_setting(const struct pinctrl_setting *setting)
 {
+	// 获取相关结构体指针
 	struct pinctrl_dev *pctldev = setting->pctldev;
 	const struct pinctrl_ops *pctlops = pctldev->desc->pctlops;
 	const struct pinmux_ops *ops = pctldev->desc->pmxops;
@@ -421,7 +429,7 @@ int pinmux_enable_setting(const struct pinctrl_setting *setting)
 	unsigned int num_pins = 0;
 	int i;
 	struct pin_desc *desc;
-
+	// 如果 pctlops->get_group_pins 函数存在，则调用该函数获取组中的引脚信息
 	if (pctlops->get_group_pins)
 		ret = pctlops->get_group_pins(pctldev, setting->data.mux.group,
 					      &pins, &num_pins);
@@ -439,6 +447,7 @@ int pinmux_enable_setting(const struct pinctrl_setting *setting)
 	}
 
 	/* Try to allocate all pins in this group, one by one */
+	// 逐个申请组中的引脚
 	for (i = 0; i < num_pins; i++) {
 		ret = pin_request(pctldev, pins[i], setting->dev_name, NULL);
 		if (ret) {
@@ -469,7 +478,7 @@ int pinmux_enable_setting(const struct pinctrl_setting *setting)
 		scoped_guard(mutex, &desc->mux_lock)
 			desc->mux_setting = &(setting->data.mux);
 	}
-
+	// 调用 ops->set_mux 函数设置复用
 	ret = ops->set_mux(pctldev, setting->data.mux.func,
 			   setting->data.mux.group);
 
@@ -479,6 +488,7 @@ int pinmux_enable_setting(const struct pinctrl_setting *setting)
 	return 0;
 
 err_set_mux:
+	// 复用设置失败，清除复用设置
 	for (i = 0; i < num_pins; i++) {
 		desc = pin_desc_get(pctldev, pins[i]);
 		if (desc) {
@@ -488,6 +498,7 @@ err_set_mux:
 	}
 err_pin_request:
 	/* On error release all taken pins */
+	// 在错误发生时释放已申请的引脚
 	while (--i >= 0)
 		pin_free(pctldev, pins[i], NULL);
 

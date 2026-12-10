@@ -953,14 +953,16 @@ static struct pinctrl_state *create_state(struct pinctrl *p,
 					  const char *name)
 {
 	struct pinctrl_state *state;
-
+	// 为 pinctrl_state 结构体分配内存
 	state = kzalloc(sizeof(*state), GFP_KERNEL);
 	if (!state)
+		// 内存分配失败，返回错误指针
 		return ERR_PTR(-ENOMEM);
-
+	// 设置状态的名称
 	state->name = name;
+	// 初始化状态的设置列表
 	INIT_LIST_HEAD(&state->settings);
-
+	// 将状态添加到 pinctrl 的状态链表中
 	list_add_tail(&state->node, &p->states);
 
 	return state;
@@ -969,25 +971,25 @@ static struct pinctrl_state *create_state(struct pinctrl *p,
 static int add_setting(struct pinctrl *p, struct pinctrl_dev *pctldev,
 		       const struct pinctrl_map *map)
 {
-	struct pinctrl_state *state;
-	struct pinctrl_setting *setting;
+	struct pinctrl_state *state;// 状态指针
+	struct pinctrl_setting *setting;// 设置指针
 	int ret;
-
+	// 查找状态，如果不存在则创建新的状态对象
 	state = find_state(p, map->name);
 	if (!state)
 		state = create_state(p, map->name);
 	if (IS_ERR(state))
 		return PTR_ERR(state);
-
+	// 如果映射类型为虚拟状态映射类型，直接返回
 	if (map->type == PIN_MAP_TYPE_DUMMY_STATE)
 		return 0;
-
+	// 分配设置对象的内存空间
 	setting = kzalloc(sizeof(*setting), GFP_KERNEL);
 	if (!setting)
 		return -ENOMEM;
 
-	setting->type = map->type;
-
+	setting->type = map->type;// 设置设置对象的映射类型
+	// 设置设置对象的引脚控制设备
 	if (pctldev)
 		setting->pctldev = pctldev;
 	else
@@ -996,6 +998,8 @@ static int add_setting(struct pinctrl *p, struct pinctrl_dev *pctldev,
 	if (!setting->pctldev) {
 		kfree(setting);
 		/* Do not defer probing of hogs (circular loop) */
+		// 如果引脚控制设备不存在，返回错误
+		// 注意：不推迟探测 hogs（循环依赖
 		if (!strcmp(map->ctrl_dev_name, map->dev_name))
 			return -ENODEV;
 		/*
@@ -1006,15 +1010,17 @@ static int add_setting(struct pinctrl *p, struct pinctrl_dev *pctldev,
 			map->ctrl_dev_name);
 		return -EPROBE_DEFER;
 	}
-
+	// 设置设置对象的设备名称
 	setting->dev_name = map->dev_name;
 
 	switch (map->type) {
 	case PIN_MAP_TYPE_MUX_GROUP:
+		// 对于复用组映射类型，执行引脚复用映射到设置对象的转换
 		ret = pinmux_map_to_setting(map, setting);
 		break;
 	case PIN_MAP_TYPE_CONFIGS_PIN:
 	case PIN_MAP_TYPE_CONFIGS_GROUP:
+		// 对于配置映射类型，执行引脚配置映射到设置对象的转换
 		ret = pinconf_map_to_setting(map, setting);
 		break;
 	default:
@@ -1025,7 +1031,7 @@ static int add_setting(struct pinctrl *p, struct pinctrl_dev *pctldev,
 		kfree(setting);
 		return ret;
 	}
-
+	// 将设置对象插入状态对象的设置链表末尾
 	list_add_tail(&setting->node, &state->settings);
 
 	return 0;
@@ -1233,15 +1239,17 @@ struct pinctrl_state *pinctrl_lookup_state(struct pinctrl *p,
 						 const char *name)
 {
 	struct pinctrl_state *state;
-
+	// 在状态链表中查找指定名称的状态对象
 	state = find_state(p, name);
 	if (!state) {
 		if (pinctrl_dummy_state) {
 			/* create dummy state */
-			dev_dbg(p->dev, "using pinctrl dummy state (%s)\n",
-				name);
+			/* 创建虚拟状态 */
+			dev_dbg(p->dev, "using pinctrl dummy state (%s)\n",name);
+			// 如果找不到指定的状态对象，并且存在虚拟状态，则创建一个虚拟状态对象
 			state = create_state(p, name);
 		} else
+			// 如果找不到指定的状态对象，并且不存在虚拟状态，则返回错误指针 -ENODEV
 			state = ERR_PTR(-ENODEV);
 	}
 
@@ -1276,6 +1284,11 @@ static int pinctrl_commit_state(struct pinctrl *p, struct pinctrl_state *state)
 		 * still owned by the new state will be re-acquired by the call
 		 * to pinmux_enable_setting() in the loop below.
 		 */
+		/*
+		对于旧状态中的每个引脚复用设置，取消 SW 记录的该引脚组的复用所有者
+		任何仍由新状态拥有的引脚组将在下面循环中的 pinmux_enable_setting() 调用中重新获取。
+		*/
+
 		list_for_each_entry(setting, &old_state->settings, node) {
 			if (setting->type != PIN_MAP_TYPE_MUX_GROUP)
 				continue;
@@ -1286,6 +1299,7 @@ static int pinctrl_commit_state(struct pinctrl *p, struct pinctrl_state *state)
 	p->state = NULL;
 
 	/* Apply all the settings for the new state - pinmux first */
+	/* 应用新状态的所有设置 */
 	list_for_each_entry(setting, &state->settings, node) {
 		switch (setting->type) {
 		case PIN_MAP_TYPE_MUX_GROUP:
@@ -1301,6 +1315,7 @@ static int pinctrl_commit_state(struct pinctrl *p, struct pinctrl_state *state)
 		}
 
 		if (ret < 0)
+			// 如果应用设置失败，则回滚新状态的设置
 			goto unapply_new_state;
 
 		/* Do not link hogs (circular dependency) */
@@ -1337,6 +1352,7 @@ static int pinctrl_commit_state(struct pinctrl *p, struct pinctrl_state *state)
 	return 0;
 
 unapply_new_state:
+	// 回滚新状态的设置
 	dev_err(p->dev, "Error applying setting, reverse things back\n");
 
 	list_for_each_entry(setting2, &state->settings, node) {
@@ -1355,6 +1371,7 @@ unapply_new_state:
 
 	/* There's no infinite recursive loop here because p->state is NULL */
 	if (old_state)
+		// 回滚完成后，将状态恢复为旧状态
 		pinctrl_select_state(p, old_state);
 
 	return ret;
@@ -1367,9 +1384,10 @@ unapply_new_state:
  */
 int pinctrl_select_state(struct pinctrl *p, struct pinctrl_state *state)
 {
+	// 如果当前状态已经是要选择的状态，则无需进行任何操作，直接返回 0 表示成功
 	if (p->state == state)
 		return 0;
-
+	// 调用 pinctrl_commit_state 函数切换状态
 	return pinctrl_commit_state(p, state);
 }
 EXPORT_SYMBOL_GPL(pinctrl_select_state);
@@ -1444,19 +1462,21 @@ int pinctrl_register_mappings(const struct pinctrl_map *maps,
 	pr_debug("add %u pinctrl maps\n", num_maps);
 
 	/* First sanity check the new mapping */
+	/* 首先对 pinctrl_map 进行合法性检查 */
 	for (i = 0; i < num_maps; i++) {
+		// 检查设备名称是否存在
 		if (!maps[i].dev_name) {
 			pr_err("failed to register map %s (%d): no device given\n",
 			       maps[i].name, i);
 			return -EINVAL;
 		}
-
+		// 检查 pinctrl_map 名称是否存在
 		if (!maps[i].name) {
 			pr_err("failed to register map %d: no map name given\n",
 			       i);
 			return -EINVAL;
 		}
-
+		// 对于 pinctrl_map 类型和配置映射类型，检查引脚控制设备名称是否存在
 		if (maps[i].type != PIN_MAP_TYPE_DUMMY_STATE &&
 				!maps[i].ctrl_dev_name) {
 			pr_err("failed to register map %s (%d): no pin control device given\n",
@@ -1466,6 +1486,7 @@ int pinctrl_register_mappings(const struct pinctrl_map *maps,
 
 		switch (maps[i].type) {
 		case PIN_MAP_TYPE_DUMMY_STATE:
+			// 对于虚拟状态映射类型，不进行验证
 			break;
 		case PIN_MAP_TYPE_MUX_GROUP:
 			ret = pinmux_validate_map(&maps[i], i);
@@ -1474,24 +1495,26 @@ int pinctrl_register_mappings(const struct pinctrl_map *maps,
 			break;
 		case PIN_MAP_TYPE_CONFIGS_PIN:
 		case PIN_MAP_TYPE_CONFIGS_GROUP:
+			// 对于复用组映射类型，进行引脚复用映射验证
 			ret = pinconf_validate_map(&maps[i], i);
 			if (ret < 0)
 				return ret;
 			break;
 		default:
+			// 对于无效的映射类型，返回错误
 			pr_err("failed to register map %s (%d): invalid type given\n",
 			       maps[i].name, i);
 			return -EINVAL;
 		}
 	}
-
+	// 分配 pinctrl_map 内存
 	maps_node = kzalloc(sizeof(*maps_node), GFP_KERNEL);
 	if (!maps_node)
 		return -ENOMEM;
-
+	// 填充 pinctrl_map 结构体中的 maps 和 num_maps 成员
 	maps_node->maps = maps;
 	maps_node->num_maps = num_maps;
-
+	// 插入到链表中
 	mutex_lock(&pinctrl_maps_mutex);
 	list_add_tail(&maps_node->node, &pinctrl_maps);
 	mutex_unlock(&pinctrl_maps_mutex);

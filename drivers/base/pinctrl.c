@@ -27,7 +27,7 @@ pinctrl_bind_pins()函数中会按照代码清单 125.7 中的调用关系调用
 int pinctrl_bind_pins(struct device *dev) 
 {
 	int ret;
-
+	// 检查设备是否重用了节点
 	if (dev->of_node_reused)
 		return 0;
 	// 为设备的引脚分配内存空间

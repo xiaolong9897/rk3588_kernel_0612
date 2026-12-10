@@ -105,40 +105,49 @@ unlock:
 	mutex_unlock(&pctldev->mutex);
 	return ret;
 }
+/*
 
+
+	* pinconf_map_to_setting - 将引脚配置映射转换为设置对象
+	*
+	* @map: 引脚映射结构指针
+	* @setting: 引脚设置结构指针
+	*
+	* 返回值：0 表示转换成功，负值表示转换失败
+*/
 int pinconf_map_to_setting(const struct pinctrl_map *map,
 			  struct pinctrl_setting *setting)
 {
-	struct pinctrl_dev *pctldev = setting->pctldev;
+	struct pinctrl_dev *pctldev = setting->pctldev;// 获取引脚控制设备指针
 	int pin;
 
 	switch (setting->type) {
-	case PIN_MAP_TYPE_CONFIGS_PIN:
+	case PIN_MAP_TYPE_CONFIGS_PIN:// 针对单个引脚的配置
 		pin = pin_get_from_name(pctldev,
-					map->data.configs.group_or_pin);
+					map->data.configs.group_or_pin);// 通过引脚名称获取引脚号
 		if (pin < 0) {
 			dev_err(pctldev->dev, "could not map pin config for \"%s\"",
 				map->data.configs.group_or_pin);
 			return pin;
 		}
-		setting->data.configs.group_or_pin = pin;
+		setting->data.configs.group_or_pin = pin;// 设置设置对象的引脚号
 		break;
-	case PIN_MAP_TYPE_CONFIGS_GROUP:
+	case PIN_MAP_TYPE_CONFIGS_GROUP:// 针对引脚组的配置
 		pin = pinctrl_get_group_selector(pctldev,
-					 map->data.configs.group_or_pin);
+					 map->data.configs.group_or_pin);// 获取引脚组的选择器
 		if (pin < 0) {
 			dev_err(pctldev->dev, "could not map group config for \"%s\"",
 				map->data.configs.group_or_pin);
 			return pin;
 		}
-		setting->data.configs.group_or_pin = pin;
+		setting->data.configs.group_or_pin = pin;// 设置设置对象的引脚组选择器
 		break;
 	default:
 		return -EINVAL;
 	}
 
-	setting->data.configs.num_configs = map->data.configs.num_configs;
-	setting->data.configs.configs = map->data.configs.configs;
+	setting->data.configs.num_configs = map->data.configs.num_configs;// 设置设置对象的配置数量
+	setting->data.configs.configs = map->data.configs.configs;// 设置设置对象的配置指针
 
 	return 0;
 }
@@ -149,17 +158,19 @@ void pinconf_free_setting(const struct pinctrl_setting *setting)
 
 int pinconf_apply_setting(const struct pinctrl_setting *setting)
 {
+	// 获取相关结构体指针
 	struct pinctrl_dev *pctldev = setting->pctldev;
 	const struct pinconf_ops *ops = pctldev->desc->confops;
 	int ret;
-
+	// 检查是否存在 pinconf 操作函数集
 	if (!ops) {
 		dev_err(pctldev->dev, "missing confops\n");
 		return -EINVAL;
 	}
-
+	// 根据设置类型选择相应的操作
 	switch (setting->type) {
 	case PIN_MAP_TYPE_CONFIGS_PIN:
+		// 检查是否存在 pin_config_set 操作函数
 		if (!ops->pin_config_set) {
 			dev_err(pctldev->dev, "missing pin_config_set op\n");
 			return -EINVAL;

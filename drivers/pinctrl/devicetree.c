@@ -20,6 +20,7 @@
  * @map: the mapping table entries
  * @num_maps: number of mapping table entries
  */
+//pinctrl_dt_map 结构体的作用是保存从设备树中解析出来信息
 struct pinctrl_dt_map {
 	struct list_head node;
 	struct pinctrl_dev *pctldev;
@@ -72,11 +73,11 @@ static int dt_remember_or_free_map(struct pinctrl *p, const char *statename,
 	/* Initialize common mapping table entry fields */
 	for (i = 0; i < num_maps; i++) {
 		const char *devname;
-
+		/* 复制设备名称 */
 		devname = kstrdup_const(dev_name(p->dev), GFP_KERNEL);
 		if (!devname)
 			goto err_free_map;
-
+		/* 设置 pinctrl_map 的设备名称、状态名称和控制器设备名称 */
 		map[i].dev_name = devname;
 		map[i].name = statename;
 		if (pctldev)
@@ -120,27 +121,35 @@ static int dt_to_map_one_config(struct pinctrl *p,
 	bool allow_default = false;
 
 	/* Find the pin controller containing np_config */
+	/* 通过 np_config 找到对应的设备节点 */
 	np_pctldev = of_node_get(np_config);
 	for (;;) {
+		/* 如果不允许默认配置，则读取 pinctrl-use-default 属性 */
 		if (!allow_default)
 			allow_default = of_property_read_bool(np_pctldev,
 							      "pinctrl-use-default");
-
+		/* 获取 np_pctldev 的父节点 */
 		np_pctldev = of_get_next_parent(np_pctldev);
+		/* 如果没有父节点或者父节点是根节点，则释放 np_pctldev 引用并返回 */
 		if (!np_pctldev || of_node_is_root(np_pctldev)) {
 			of_node_put(np_pctldev);
+			/* 检查是否延迟探测驱动程序状态 */
 			ret = -ENODEV;
 			/* keep deferring if modules are enabled */
+			/* 如果启用了模块并且不允许默认配置，并且返回值是 -ENODEV，则延迟探测 */
 			if (IS_ENABLED(CONFIG_MODULES) && !allow_default && ret < 0)
 				ret = -EPROBE_DEFER;
 			return ret;
 		}
 		/* If we're creating a hog we can use the passed pctldev */
+		/* 如果正在创建一个 hog，可以使用传递的 pctldev */
 		if (hog_pctldev && (np_pctldev == p->dev->of_node)) {
 			pctldev = hog_pctldev;
 			break;
 		}
+		/* 通过 np_pctldev 获取 pinctrl_dev 结构体 */
 		pctldev = get_pinctrl_dev_from_of_node(np_pctldev);
+		/* 如果获取到了 pinctrl_dev 结构体，则跳出循环 */
 		if (pctldev)
 			break;
 		/*
@@ -148,6 +157,7 @@ static int dt_to_map_one_config(struct pinctrl *p,
 		 *
 		 * Return 1 to let the caller catch the case.
 		 */
+		/* 不要推迟探测 hogs（循环） */
 		if (np_pctldev == p->dev->of_node) {
 			of_node_put(np_pctldev);
 			return 1;
@@ -159,12 +169,17 @@ static int dt_to_map_one_config(struct pinctrl *p,
 	 * Call pinctrl driver to parse device tree node, and
 	 * generate mapping table entries
 	 */
+	/*
+	调用 pinctrl 驱动程序解析设备树节点，并生成映射表
+	*/
 	ops = pctldev->desc->pctlops;
+	/* 检查 pinctrl 驱动程序是否支持设备树 */
 	if (!ops->dt_node_to_map) {
 		dev_err(p->dev, "pctldev %s doesn't support DT\n",
 			dev_name(pctldev->dev));
 		return -ENODEV;
 	}
+	/* 调用 pinctrl 驱动程序的 dt_node_to_map 方法 */
 	ret = ops->dt_node_to_map(pctldev, np_config, &map, &num_maps);
 	if (ret < 0)
 		return ret;
@@ -180,6 +195,7 @@ static int dt_to_map_one_config(struct pinctrl *p,
 	}
 
 	/* Stash the mapping table chunk away for later use */
+	/* 将映射表块存储起来以供后续使用 */
 	return dt_remember_or_free_map(p, statename, pctldev, map, num_maps);
 }
 
@@ -252,15 +268,24 @@ int pinctrl_dt_to_map(struct pinctrl *p, struct pinctrl_dev *pctldev)
 		 * than dynamically allocate it and have to free it later,
 		 * just point part way into the property name for the string.
 		 */
+		/*
+		如果未命名，则 statename 仅是整数状态 ID。但是，为了避免动态分配和之后要释放的麻烦，
+		可以直接将 statename 指向属性名称的一部分。
+		
+		*/
 		if (ret < 0)
+			/* strlen("pinctrl-") == 8 */
 			statename = prop->name + strlen("pinctrl-");
 
 		/* For every referenced pin configuration node in it */
+		/* 遍历 pinctrl-n（n=0，1，2...）属性中每个引用的引脚配置节点*/
 		for (config = 0; config < size; config++) {
-			phandle = be32_to_cpup(list++);
+			//假设属性 pinctrl-0 的值为<&rk_485_gpio>，此时这个 phandle的值为 rk_485_gpio 节点对应的 phandle 的值。
+			phandle = be32_to_cpup(list++);//假设属性 pinctrl-0 的值为<&rk_485_gpio>，此时这个 phandle的值为 rk_485_gpio 节点对应的 phandle 的值
 
 			/* Look up the pin configuration node */
-			np_config = of_find_node_by_phandle(phandle);
+			/* 查找引脚配置节点 */
+			np_config = of_find_node_by_phandle(phandle);//通过 phandle 找到对应的节点，即rk_485_gpio 节点
 			if (!np_config) {
 				dev_err(p->dev,
 					"prop %s index %i invalid phandle\n",
@@ -270,6 +295,7 @@ int pinctrl_dt_to_map(struct pinctrl *p, struct pinctrl_dev *pctldev)
 			}
 
 			/* Parse the node */
+			/* 解析节点 */
 			ret = dt_to_map_one_config(p, pctldev, statename,
 						   np_config);
 			of_node_put(np_config);
@@ -280,6 +306,7 @@ int pinctrl_dt_to_map(struct pinctrl *p, struct pinctrl_dev *pctldev)
 		}
 
 		/* No entries in DT? Generate a dummy state table entry */
+		/* 如果在设备树中没有条目，则生成一个虚拟状态表条目 */
 		if (!size) {
 			ret = dt_remember_dummy_state(p, statename);
 			if (ret < 0)
