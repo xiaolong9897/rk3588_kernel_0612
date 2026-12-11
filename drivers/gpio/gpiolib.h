@@ -55,20 +55,20 @@
  * userspace.
  */
 struct gpio_device {
-	struct device		dev;
-	struct cdev		chrdev;
-	int			id;
-	struct device		*mockdev;
-	struct module		*owner;
-	struct gpio_chip __rcu	*chip;
-	struct gpio_desc	*descs;
+	struct device		dev;//对应的设备结构体指针
+	struct cdev		chrdev;//字符设备结构体
+	int			id;// GPIO 设备 ID
+	struct device		*mockdev;//模拟设备结构体指针
+	struct module		*owner;//拥有该 GPIO 设备的内核模块指针
+	struct gpio_chip __rcu	*chip;//对应的 GPIO 芯片结构体指针
+	struct gpio_desc	*descs;// GPIO 描述符数组指针
 	struct srcu_struct	desc_srcu;
-	unsigned int		base;
-	u16			ngpio;
+	unsigned int		base;// GPIO 编号的起始值
+	u16			ngpio;// GPIO 的数量
 	bool			can_sleep;
-	const char		*label;
+	const char		*label;// GPIO 设备的标签
 	void			*data;
-	struct list_head        list;
+	struct list_head        list;//用于将 GPIO 设备结构体连接到链表中
 	struct blocking_notifier_head line_state_notifier;
 	struct blocking_notifier_head device_notifier;
 	struct srcu_struct	srcu;
@@ -80,7 +80,7 @@ struct gpio_device {
 	 * information would be used by pinctrl subsystem to configure
 	 * corresponding pins for gpio usage.
 	 */
-	struct list_head pin_ranges;
+	struct list_head pin_ranges;// 描述 GPIO 控制器引脚范围的链表
 #endif
 };
 
@@ -173,20 +173,20 @@ struct gpio_desc_label {
  * valid until the GPIO is released.
  */
 struct gpio_desc {
-	struct gpio_device	*gdev;
-	unsigned long		flags;
+	struct gpio_device	*gdev;// GPIO 设备结构体
+	unsigned long		flags;// 标志位，用于表示不同的属性
 /* flag symbols are bit numbers */
-#define FLAG_REQUESTED	0
-#define FLAG_IS_OUT	1
-#define FLAG_EXPORT	2	/* protected by sysfs_lock */
-#define FLAG_SYSFS	3	/* exported via /sys/class/gpio/control */
-#define FLAG_ACTIVE_LOW	6	/* value has active low */
-#define FLAG_OPEN_DRAIN	7	/* Gpio is open drain type */
-#define FLAG_OPEN_SOURCE 8	/* Gpio is open source type */
-#define FLAG_USED_AS_IRQ 9	/* GPIO is connected to an IRQ */
+#define FLAG_REQUESTED	0// GPIO 已请求
+#define FLAG_IS_OUT	1 // GPIO 用作输出
+#define FLAG_EXPORT	2	/* protected by sysfs_lock */// 受 sysfs_lock 保护的导出标志
+#define FLAG_SYSFS	3	/* exported via /sys/class/gpio/control */// 通过/sys/class/gpio/control 导出的标志
+#define FLAG_ACTIVE_LOW	6	/* value has active low */// GPIO 值为低电平时激活
+#define FLAG_OPEN_DRAIN	7	/* Gpio is open drain type */// GPIO 为开漏类型
+#define FLAG_OPEN_SOURCE 8	/* Gpio is open source type */// GPIO 为开源类型
+#define FLAG_USED_AS_IRQ 9	/* GPIO is connected to an IRQ */// GPIO 连接到中断请求（IRQ）
 #define FLAG_IRQ_IS_ENABLED 10	/* GPIO is connected to an enabled IRQ */
-#define FLAG_IS_HOGGED	11	/* GPIO is hogged */
-#define FLAG_TRANSITORY 12	/* GPIO may lose value in sleep or reset */
+#define FLAG_IS_HOGGED	11	/* GPIO is hogged */// GPIO 被独占占用
+#define FLAG_TRANSITORY 12	/* GPIO may lose value in sleep or reset */// GPIO 在休眠或复位时可能失去值
 #define FLAG_PULL_UP    13	/* GPIO has pull up enabled */
 #define FLAG_PULL_DOWN  14	/* GPIO has pull down enabled */
 #define FLAG_BIAS_DISABLE    15	/* GPIO has pull disabled */
@@ -196,8 +196,10 @@ struct gpio_desc {
 #define FLAG_EVENT_CLOCK_HTE		19 /* GPIO CDEV reports hardware timestamps in events */
 
 	/* Connection label */
+	/*连接标签*/
 	struct gpio_desc_label __rcu *label;
 	/* Name of the GPIO */
+	/*GPIO 的名称*/
 	const char		*name;
 #ifdef CONFIG_OF_DYNAMIC
 	struct device_node	*hog;

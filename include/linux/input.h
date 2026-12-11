@@ -135,22 +135,22 @@ enum input_clock_type {
  * is called when it is being uninhibited.
  */
 struct input_dev {
-	const char *name;
-	const char *phys;
+	const char *name;//设备名称
+	const char *phys;//设备在系统中的物理路径
 	const char *uniq;
-	struct input_id id;
+	struct input_id id;//设备 ID，在与 input handler 匹配时会使用
 
 	unsigned long propbit[BITS_TO_LONGS(INPUT_PROP_CNT)];
 
-	unsigned long evbit[BITS_TO_LONGS(EV_CNT)];
-	unsigned long keybit[BITS_TO_LONGS(KEY_CNT)];
-	unsigned long relbit[BITS_TO_LONGS(REL_CNT)];
-	unsigned long absbit[BITS_TO_LONGS(ABS_CNT)];
-	unsigned long mscbit[BITS_TO_LONGS(MSC_CNT)];
-	unsigned long ledbit[BITS_TO_LONGS(LED_CNT)];
-	unsigned long sndbit[BITS_TO_LONGS(SND_CNT)];
-	unsigned long ffbit[BITS_TO_LONGS(FF_CNT)];
-	unsigned long swbit[BITS_TO_LONGS(SW_CNT)];
+	unsigned long evbit[BITS_TO_LONGS(EV_CNT)];//设备支持的事件类型
+	unsigned long keybit[BITS_TO_LONGS(KEY_CNT)];//设备支持的按键事件
+	unsigned long relbit[BITS_TO_LONGS(REL_CNT)];//设备支持的相对坐标事件
+	unsigned long absbit[BITS_TO_LONGS(ABS_CNT)];//设备支持的绝对坐标事件
+	unsigned long mscbit[BITS_TO_LONGS(MSC_CNT)];//设备支持的杂项事件
+	unsigned long ledbit[BITS_TO_LONGS(LED_CNT)];//设备支持的 LED 事件
+	unsigned long sndbit[BITS_TO_LONGS(SND_CNT)];//设备支持的音效事件
+	unsigned long ffbit[BITS_TO_LONGS(FF_CNT)];//设备支持的力反馈事件
+	unsigned long swbit[BITS_TO_LONGS(SW_CNT)];//设备支持的开关事件
 
 	unsigned int hint_events_per_packet;
 
@@ -181,7 +181,7 @@ struct input_dev {
 	unsigned long led[BITS_TO_LONGS(LED_CNT)];
 	unsigned long snd[BITS_TO_LONGS(SND_CNT)];
 	unsigned long sw[BITS_TO_LONGS(SW_CNT)];
-
+	//四个设备驱动层操作接口
 	int (*open)(struct input_dev *dev);
 	void (*close)(struct input_dev *dev);
 	int (*flush)(struct input_dev *dev, struct file *file);
@@ -197,7 +197,7 @@ struct input_dev {
 
 	struct device dev;
 
-	struct list_head	h_list;
+	struct list_head	h_list; //记录对应的 handle 结构体
 	struct list_head	node;
 
 	unsigned int num_vals;
@@ -309,26 +309,32 @@ struct input_handle;
  * methods.
  */
 struct input_handler {
-
+	// 私有数据指针
 	void *private;
-
+	// 事件处理函数指针
 	void (*event)(struct input_handle *handle, unsigned int type, unsigned int code, int value);
+	// 批量事件处理函数指针
 	unsigned int (*events)(struct input_handle *handle,
 			       struct input_value *vals, unsigned int count);
+	// 事件过滤函数指针
 	bool (*filter)(struct input_handle *handle, unsigned int type, unsigned int code, int value);
+	// 匹配函数指针
 	bool (*match)(struct input_handler *handler, struct input_dev *dev);
+	// 连接函数指针
 	int (*connect)(struct input_handler *handler, struct input_dev *dev, const struct input_device_id *id);
+	// 断开连接函数指针
 	void (*disconnect)(struct input_handle *handle);
+	// 启动输入设备函数指针
 	void (*start)(struct input_handle *handle);
 
-	bool legacy_minors;
-	int minor;
-	const char *name;
+	bool legacy_minors;// 是否使用旧版次设备号
+	int minor;// 设备次设备号
+	const char *name;// 设备名称
 
-	const struct input_device_id *id_table;
+	const struct input_device_id *id_table;// 输入设备 ID 表
 
-	struct list_head	h_list;
-	struct list_head	node;
+	struct list_head	h_list;// 处理程序链表头
+	struct list_head	node;// 处理程序链表节点
 };
 
 /**

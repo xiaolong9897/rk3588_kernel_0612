@@ -324,13 +324,21 @@
 
 	leds: leds {
 		compatible = "gpio-leds";//设备名
-		status="okay";
+		status="disabled";
 		work_led: work {
 			gpios = <&gpio1 RK_PA3 GPIO_ACTIVE_HIGH>;   //使用的GPIO 1 A3 引脚
 			linux,default-trigger = "heartbeat";		//默认触发器为心跳触发器
 		};
-
 	};
+	my_gpio:gpiol_a3 {
+	    compatible = "mygpio";
+	    my-gpios = <&gpio1 RK_PA3 GPIO_ACTIVE_HIGH>;
+	    pinctrl-names = "default";
+	    pinctrl-0 = <&mygpio_ctrl>;
+	};
+
+
+
 
 	pcie20_avdd0v85: pcie20-avdd0v85 {
 		compatible = "regulator-fixed";
@@ -1196,6 +1204,11 @@
 	};
 	*/
 
+	mygpio {
+    	mygpio_ctrl: my-gpio-ctrl {
+        	rockchip,pins = <1 RK_PA3 RK_FUNC_GPIO &pcfg_pull_none>;
+    	};
+	};
 	wireless-wlan {
 		pcie_wifi_gpio: pcie-wifi-gpio {
 			rockchip,pins =

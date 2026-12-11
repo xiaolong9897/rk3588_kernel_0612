@@ -35,20 +35,20 @@
  * Event types
  */
 
-#define EV_SYN			0x00
-#define EV_KEY			0x01
-#define EV_REL			0x02
-#define EV_ABS			0x03
-#define EV_MSC			0x04
-#define EV_SW			0x05
-#define EV_LED			0x11
-#define EV_SND			0x12
-#define EV_REP			0x14
-#define EV_FF			0x15
-#define EV_PWR			0x16
-#define EV_FF_STATUS		0x17
-#define EV_MAX			0x1f
-#define EV_CNT			(EV_MAX+1)
+#define EV_SYN			0x00 //用于同步事件，表示一组输入事件的结束。
+#define EV_KEY			0x01 //用于按键事件，表示按下、释放或重复一个键。
+#define EV_REL			0x02 //用于相对位移事件，表示输入设备的相对位置变化，例如鼠标的移动。
+#define EV_ABS			0x03 //用于绝对位移事件，表示输入设备的绝对位置变化，例如触摸屏的坐标。
+#define EV_MSC			0x04 //用于杂项事件，包含一些特殊目的的事件类型，例如输入设备状态变化等。
+#define EV_SW			0x05 //用于开关事件，表示开关的状态变化，例如电源按钮、开合盖等。
+#define EV_LED			0x11 //用于 LED 事件，表示 LED 灯的状态变化。
+#define EV_SND			0x12 //用于声音事件，表示声音的播放相关事件。
+#define EV_REP			0x14 //用于重复事件，表示键盘重复发送事件。
+#define EV_FF			0x15 //用于力反馈事件，表示力反馈设备的输出事件。
+#define EV_PWR			0x16 //用于电源事件，表示电源状态变化。
+#define EV_FF_STATUS	0x17 //用于力反馈状态事件，表示力反馈设备的状态变化。
+#define EV_MAX			0x1f //输入事件类型的最大值。
+#define EV_CNT			(EV_MAX+1) //输入事件类型的数量。
 
 /*
  * Synchronization events.

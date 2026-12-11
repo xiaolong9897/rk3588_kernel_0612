@@ -50,6 +50,7 @@ extern unsigned long __sw_hweight64(__u64 w);
  * The following macros are non-atomic versions of their non-underscored
  * counterparts.
  */
+// __set_bit 是一个位操作函数用于设置一个位图中的特定位
 #define __set_bit(nr, addr)		bitop(___set_bit, nr, addr)
 #define __clear_bit(nr, addr)		bitop(___clear_bit, nr, addr)
 #define __change_bit(nr, addr)		bitop(___change_bit, nr, addr)

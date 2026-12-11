@@ -473,15 +473,15 @@ static void zap_modalias_env(struct kobj_uevent_env *env)
 int kobject_uevent_env(struct kobject *kobj, enum kobject_action action,
 		       char *envp_ext[])
 {
-	struct kobj_uevent_env *env;
-	const char *action_string = kobject_actions[action];
-	const char *devpath = NULL;
-	const char *subsystem;
-	struct kobject *top_kobj;
-	struct kset *kset;
-	const struct kset_uevent_ops *uevent_ops;
-	int i = 0;
-	int retval = 0;
+	struct kobj_uevent_env *env;//指向 kobj_uevent_env 结构体的指针，用于存储发送的事件和环境变量
+	const char *action_string = kobject_actions[action];//事件的类型
+	const char *devpath = NULL;//存放 kobject 的路径
+	const char *subsystem;//存放所属子系统的名称
+	struct kobject *top_kobj;//指向顶层 top_kobj 的 kobject 指针
+	struct kset *kset;//指向 kset 的指针，表示 kobject 所属的 kset
+	const struct kset_uevent_ops *uevent_ops;//指向 struct kset_uevent_ops 结构体的指针
+	int i = 0;//计数器 i,用来编译环境变量数组
+	int retval = 0;//表示函数的执行结果，也就是返回值
 
 	/*
 	 * Mark "remove" event done regardless of result, for some subsystems
@@ -604,7 +604,7 @@ int kobject_uevent_env(struct kobject *kobj, enum kobject_action action,
 				atomic64_inc_return(&uevent_seqnum));
 	if (retval)
 		goto exit;
-
+	//向所有网络命名空间发送 uevent
 	retval = kobject_uevent_net_broadcast(kobj, env, action_string,
 					      devpath);
 
@@ -651,6 +651,10 @@ EXPORT_SYMBOL_GPL(kobject_uevent_env);
  * Returns 0 if kobject_uevent() is completed with success or the
  * corresponding error when it fails.
  */
+/*
+kobj : 要发送 uevent 事件的内核对象（kobject）
+action: 表示触发 uevent 的动作，uevent 的动作可以是设备的插入，拔出，属性变化等。
+*/
 int kobject_uevent(struct kobject *kobj, enum kobject_action action)
 {
 	return kobject_uevent_env(kobj, action, NULL);

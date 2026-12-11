@@ -51,14 +51,14 @@ extern atomic64_t uevent_seqnum;
  * specific variables added to the event environment.
  */
 enum kobject_action {
-	KOBJ_ADD,
-	KOBJ_REMOVE,
-	KOBJ_CHANGE,
-	KOBJ_MOVE,
-	KOBJ_ONLINE,
-	KOBJ_OFFLINE,
-	KOBJ_BIND,
-	KOBJ_UNBIND,
+	KOBJ_ADD,//表示添加或插入操作
+	KOBJ_REMOVE,//表示移除或拔出操作。
+	KOBJ_CHANGE,//表示修改操作，如对内核对象进行更改，属性修改等。
+	KOBJ_MOVE,//表示移动操作，如设备从一个位置移动到另一个位置。
+	KOBJ_ONLINE,//表示上线操作，即设备从离线状态变为在线状态，使其可以被访问。
+	KOBJ_OFFLINE,//表示离线操作，即设备从在线状态变为离线状态，使其不可以被访问。
+	KOBJ_BIND,//表示将一个设备连接到内核对象上
+	KOBJ_UNBIND,//表示从内核对象上将一个设备解绑
 };
 
 struct kobject {

@@ -2822,7 +2822,7 @@ EXPORT_SYMBOL(input_free_minor);
 static int __init input_init(void)
 {
 	int err;
-
+	//创建输入类
 	err = class_register(&input_class);
 	if (err) {
 		pr_err("unable to register input_dev class\n");
@@ -2832,7 +2832,7 @@ static int __init input_init(void)
 	err = input_proc_init();
 	if (err)
 		goto fail1;
-
+	//主设备号是 13，设备名称为 input
 	err = register_chrdev_region(MKDEV(INPUT_MAJOR, 0),
 				     INPUT_MAX_CHAR_DEVICES, "input");
 	if (err) {

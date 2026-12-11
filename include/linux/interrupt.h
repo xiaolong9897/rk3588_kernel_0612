@@ -604,17 +604,17 @@ DECLARE_STATIC_KEY_FALSE(force_irqthreads_key);
 
 enum
 {
-	HI_SOFTIRQ=0,
-	TIMER_SOFTIRQ,
-	NET_TX_SOFTIRQ,
-	NET_RX_SOFTIRQ,
-	BLOCK_SOFTIRQ,
-	IRQ_POLL_SOFTIRQ,
-	TASKLET_SOFTIRQ,
-	SCHED_SOFTIRQ,
+	HI_SOFTIRQ=0,//高优先级软中断
+	TIMER_SOFTIRQ,//定时器软中断
+	NET_TX_SOFTIRQ,//网络传输发送软中断
+	NET_RX_SOFTIRQ,//网络传输接收软中断
+	BLOCK_SOFTIRQ,//块设备软中断
+	IRQ_POLL_SOFTIRQ,//中断轮询软中断
+	TASKLET_SOFTIRQ,//任务软中断
+	SCHED_SOFTIRQ,//调度软中断
 	HRTIMER_SOFTIRQ,
 	RCU_SOFTIRQ,    /* Preferable RCU should always be the last softirq */
-	TEST_SOFTIRQ,
+	TEST_SOFTIRQ,//添加的自定义软中断
 
 	NR_SOFTIRQS
 
@@ -700,15 +700,15 @@ static inline struct task_struct *this_cpu_ksoftirqd(void)
 
 struct tasklet_struct
 {
-	struct tasklet_struct *next;
-	unsigned long state;
-	atomic_t count;
-	bool use_callback;
+	struct tasklet_struct *next; //指向下一个 tasklet 的指针，用于形成链表结构
+	unsigned long state; //表示 tasklet 的当前状态
+	atomic_t count;//用于引用计数，用于确保 tasklet 在多个地方调度或取消调度时的正确处理
+	bool use_callback;//指向 tasklet 绑定的函数的指针，该函数将在 tasklet 执行时被调用
 	union {
 		void (*func)(unsigned long data);
 		void (*callback)(struct tasklet_struct *t);
 	};
-	unsigned long data;
+	unsigned long data;//传递给 tasklet 绑定函数的参数
 };
 
 #define DECLARE_TASKLET(name, _callback)		\
