@@ -120,19 +120,19 @@ typedef irqreturn_t (*irq_handler_t)(int, void *);
  * @dir:	pointer to the proc/irq/NN/name entry
  */
 struct irqaction {
-	irq_handler_t		handler;
-	void			*dev_id;
-	void __percpu		*percpu_dev_id;
-	struct irqaction	*next;
-	irq_handler_t		thread_fn;
-	struct task_struct	*thread;
-	struct irqaction	*secondary;
-	unsigned int		irq;
-	unsigned int		flags;
-	unsigned long		thread_flags;
-	unsigned long		thread_mask;
-	const char		*name;
-	struct proc_dir_entry	*dir;
+	irq_handler_t		handler; // 中断处理函数（顶半部）
+	void			*dev_id; // 设备 ID
+	void __percpu		*percpu_dev_id; // 每个 CPU 的设备 ID
+	struct irqaction	*next; // 下一个中断动作结构体
+	irq_handler_t		thread_fn; // 线程处理函数
+	struct task_struct	*thread; // 线程结构体指针
+	struct irqaction	*secondary; // 次要中断动作结构体
+	unsigned int		irq; // 中断号
+	unsigned int		flags; // 中断标志
+	unsigned long		thread_flags; // 线程标志
+	unsigned long		thread_mask; // 线程掩码
+	const char		*name; // 设备名称
+	struct proc_dir_entry	*dir; // proc 文件系统目录项指针
 } ____cacheline_internodealigned_in_smp;
 
 extern irqreturn_t no_action(int cpl, void *dev_id);
@@ -166,6 +166,56 @@ request_threaded_irq(unsigned int irq, irq_handler_t handler,
  * the documentation for request_threaded_irq() for details.
  */
 static inline int __must_check
+/*
+头文件：
+	#include <linux/interrupt.h>
+函数作用：
+	request_irq 函数允许设备驱动程序为特定的中断号（IRQ）绑定一个中断处理函数，从而
+	在硬件设备触发中断时调用该函数进行处理。
+参数含义：
+	irq：
+		要申请的中断号（IRQ number）。
+
+	handler：
+		指向中断处理程序的函数指针（顶半部）。函数原型为 irqreturn_t handler(int ir
+	q, void *dev_id)。函数参数 irq 表示中断号，dev_id 是一个 void 类型的指针，用于传递设备特
+	定的数据或标识符。函数返回值 irqreturn_t 是一个特定类型的枚举值，用于表示中断处理程序
+	的返回状态。返回值有 3 种取值，分别是：IRQ_NONE 表示中断处理程序未处理该中断。IRQ_
+	HANDLED 表示中断处理程序已成功处理该中断。IRQ_WAKE_THREAD 表示中断处理程序已成功
+	处理该中断，并且请求唤醒一个内核线程来继续执行进一步的处理。
+
+	flags：
+		标志位，用来指定中断的触发方式。触发方式有：宏 IRQF_TRIGGER_NONE 表示无触
+	发方式，即中断不会被触发。宏 IRQF_TRIGGER_RISING 表示上升沿触发方式。宏 IRQF_TRIGGE
+	R_FALLING 表示下降沿触发方式。宏 IRQF_TRIGGER_HIGH 表示高电平触发方式。宏 IRQF_TRIG
+	GER_LOW 表示低电平触发方式。宏 IRQF_SHARED 表示共享中断，即多个设备共享中断。
+
+	name：
+		中断的名称，用于标识该中断。
+
+	dev：
+		指向设备或数据结构的指针，可以在中断处理程序中使用。也可以设置成 NULL。
+返回值：
+	返回 0 表示中断请求成功。返回负数表示中断请求失败，返回的负数值表示错误代码。
+typedef irqreturn_t handler(int irq, void *dev_id);
+
+函数功能：
+	handler 函数是一个中断服务函数，用于处理特定中断事件。它在中断事件发生时被操作系
+	统或硬件调用，执行必要的操作来响应和处理中断请求。
+参数说明：
+	irq：表示要申请的中断处理函数要对应的中断号。
+	dev_id：是一个指向 void 类型的指针，需要与 request_irq 函数的 dev 参数保持一致，用于
+	区分共享中断的不同设备，dev 也可以指向设备数据结构。
+返回值：
+	中断处理函数的返回值为 irqreturn_t 类型，irqreturn_t 类型如下所示：
+	IRQ_NONE：表示中断服务函数未处理该中断，中断控制器可以继续处理其他中断请求。
+	IRQ_HANDLED：表示中断服务函数已成功处理该中断，中断控制器无需进一步处理。
+	IRQ_WAKE_THREAD：表示中断服务函数已处理该中断，并且请求唤醒一个内核线程来继续
+	执行进一步的处理。这在一些需要长时间处理的中断情况下使用。
+*/
+
+
+
 request_irq(unsigned int irq, irq_handler_t handler, unsigned long flags,
 	    const char *name, void *dev)
 {

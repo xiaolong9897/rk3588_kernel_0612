@@ -105,6 +105,18 @@ static inline void gpio_set_value(unsigned gpio, int value)
 {
 	return gpiod_set_raw_value(gpio_to_desc(gpio), value);
 }
+/*
+头文件：
+	#include <linux/gpio.h>
+函数作用：
+	如果使用 GPIO，则可以使用 gpio_to_irq()函数来获取 gpio 对应的中断号
+参数说明：
+	gpio：要获取的 GPIO 引脚号。
+返回值：
+	返回值为该 GPIO 引脚所对应的中断号表示成功。返回值为负数表示映射失败或无效的 GPIO 引脚号。
+*/
+
+
 
 static inline int gpio_to_irq(unsigned gpio)
 {

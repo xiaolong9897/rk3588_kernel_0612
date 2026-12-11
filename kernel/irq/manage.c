@@ -2025,6 +2025,15 @@ static struct irqaction *__free_irq(struct irq_desc *desc, void *dev_id)
  *
  *	Returns the devname argument passed to request_irq.
  */
+/*
+头文件：
+	#include <linux/interrupt.h>
+函数功能：
+	free_irq 函数用于释放之前通过 request_irq 函数注册的中断处理程序。它会取消对中断的
+	注册并释放相关的系统资源，包括中断号、中断处理程序和设备标识等。
+参数说明：
+	irq：要释放的中断号。
+*/
 const void *free_irq(unsigned int irq, void *dev_id)
 {
 	struct irq_desc *desc = irq_to_desc(irq);
@@ -2149,9 +2158,9 @@ int request_threaded_irq(unsigned int irq, irq_handler_t handler,
 			 irq_handler_t thread_fn, unsigned long irqflags,
 			 const char *devname, void *dev_id)
 {
-	struct irqaction *action;
-	struct irq_desc *desc;
-	int retval;
+	struct irqaction *action;//定义一个指向 irqaction 结构体的指针变量
+	struct irq_desc *desc;//定义了一个指向 irq_desc 结构体的指针变量
+	int retval;// 返回值
 
 	if (irq == IRQ_NOTCONNECTED)
 		return -ENOTCONN;
@@ -2182,7 +2191,7 @@ int request_threaded_irq(unsigned int irq, irq_handler_t handler,
 	if (!irq_settings_can_request(desc) ||
 	    WARN_ON(irq_settings_is_per_cpu_devid(desc)))
 		return -EINVAL;
-
+	// 如果未指定中断处理函数，则使用中断线程处理
 	if (!handler) {
 		if (!thread_fn)
 			return -EINVAL;
@@ -2192,19 +2201,19 @@ int request_threaded_irq(unsigned int irq, irq_handler_t handler,
 	action = kzalloc(sizeof(struct irqaction), GFP_KERNEL);
 	if (!action)
 		return -ENOMEM;
-
-	action->handler = handler;
-	action->thread_fn = thread_fn;
-	action->flags = irqflags;
-	action->name = devname;
-	action->dev_id = dev_id;
+	
+	action->handler = handler;// 中断处理函数
+	action->thread_fn = thread_fn; // 线程处理函数
+	action->flags = irqflags; // 中断标志
+	action->name = devname; // 设备名称
+	action->dev_id = dev_id; // 设备 ID
 
 	retval = irq_chip_pm_get(&desc->irq_data);
 	if (retval < 0) {
 		kfree(action);
 		return retval;
 	}
-
+	// 设置中断
 	retval = __setup_irq(irq, desc, action);
 
 	if (retval) {
@@ -2232,7 +2241,7 @@ int request_threaded_irq(unsigned int irq, irq_handler_t handler,
 		enable_irq(irq);
 	}
 #endif
-	return retval;
+	return retval; // 返回设置中断的结果
 }
 EXPORT_SYMBOL(request_threaded_irq);
 

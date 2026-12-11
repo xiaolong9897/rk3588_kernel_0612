@@ -64,13 +64,18 @@ struct irqstat {
  * @debugfs_file:	dentry for the debugfs file
  * @name:		flow handler name for /proc/interrupts output
  */
+/*
+rq_desc 结构体是 Linux 内核管理中断资源的核心数据结构
+每个中断号（IRQ）都对应一个irq_desc实例
+
+*/
 struct irq_desc {
-	struct irq_common_data	irq_common_data;
+	struct irq_common_data	irq_common_data; //通用中断数据
 	struct irq_data		irq_data;
 	struct irqstat __percpu	*kstat_irqs;
 	irq_flow_handler_t	handle_irq;
-	struct irqaction	*action;	/* IRQ action list */
-	unsigned int		status_use_accessors;
+	struct irqaction	*action;	/* IRQ action list *///指向该 IRQ 的中断处理函数链表头
+	unsigned int		status_use_accessors; //中断状态
 	unsigned int		core_internal_state__do_not_mess_with_it;
 	unsigned int		depth;		/* nested irq disables */
 	unsigned int		wake_depth;	/* nested wake enables */
