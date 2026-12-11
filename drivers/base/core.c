@@ -3657,7 +3657,7 @@ int device_add(struct device *dev)
 	error = device_add_attrs(dev);
 	if (error)
 		goto AttrsError;
-	//将设备添加到其所属的总线
+	//将设备添加到其所属的总线 // 将设备添加到总线的设备列表
 	error = bus_add_device(dev);
 	if (error)
 		goto BusError;

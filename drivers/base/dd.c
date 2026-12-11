@@ -184,10 +184,9 @@ void driver_deferred_probe_trigger(void)
 	 */
 	mutex_lock(&deferred_probe_mutex);
 	atomic_inc(&deferred_trigger_count);
-	list_splice_tail_init(&deferred_probe_pending_list,
-			      &deferred_probe_active_list);
+	list_splice_tail_init(&deferred_probe_pending_list,&deferred_probe_active_list);
 	mutex_unlock(&deferred_probe_mutex);
-
+	
 	/*
 	 * Kick the re-probe thread.  It may already be scheduled, but it is
 	 * safe to kick it again.
@@ -835,8 +834,7 @@ static int driver_probe_device(const struct device_driver *drv, struct device *d
 		/*
 		 * Did a trigger occur while probing? Need to re-trigger if yes
 		 */
-		if (trigger_count != atomic_read(&deferred_trigger_count) &&
-		    !defer_all_probes)
+		if (trigger_count != atomic_read(&deferred_trigger_count) && !defer_all_probes)
 			driver_deferred_probe_trigger();
 	}
 	atomic_dec(&probe_count);
@@ -1169,7 +1167,13 @@ static int __driver_attach(struct device *dev, void *data)
 	 * driver_probe_device() will spit a warning if there
 	 * is an error.
 	 */
-
+	//步骤 1：检查驱动和设备是否匹配（调用总线的 match 函数）
+	/*drv->bus 表示驱动所属的总线
+	bus->match 表示总线的匹配函数指针
+	如果存在 match 函数，则调用总线的 match 函数传入设备和驱动进行匹配判断。
+	如果不存在 match 函数，则默认返回 1
+	如果设备和驱动匹配上，会继续执行driver_probe_device(drv, dev);函数
+	*/
 	ret = driver_match_device(drv, dev);
 	if (ret == 0) {
 		/* no match */
@@ -1191,7 +1195,7 @@ static int __driver_attach(struct device *dev, void *data)
 		 */
 		return 0;
 	} /* ret > 0 means positive match */
-
+	//步骤 2：若匹配成功且没有延迟，检查是否允许异步探测
 	if (driver_allows_async_probing(drv)) {
 		/*
 		 * Instead of probing the device synchronously we will
@@ -1214,6 +1218,7 @@ static int __driver_attach(struct device *dev, void *data)
 	}
 
 	__device_driver_lock(dev, dev->parent);
+	//步骤 3：同步 probe 函数
 	driver_probe_device(drv, dev);
 	__device_driver_unlock(dev, dev->parent);
 
@@ -1229,10 +1234,11 @@ static int __driver_attach(struct device *dev, void *data)
  * returns 0 and the @dev->driver is set, we've found a
  * compatible pair.
  */
+// river_attach()函数实际调用了 bus_for_each_dev()函数,此函数遍历总线上所有设备，对每个设备执行指定回调函数
 int driver_attach(const struct device_driver *drv)
 {
 	/* The (void *) will be put back to const * in __driver_attach() */
-	return bus_for_each_dev(drv->bus, NULL, (void *)drv, __driver_attach);
+	return bus_for_each_dev(drv->bus, NULL, (void *)drv, __driver_attach);// 遍历总线上的设备列表
 }
 EXPORT_SYMBOL_GPL(driver_attach);
 

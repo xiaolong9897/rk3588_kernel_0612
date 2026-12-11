@@ -363,21 +363,21 @@ static struct device *next_device(struct klist_iter *i)
  * to retain this data, it should do so, and increment the reference
  * count in the supplied callback.
  */
-int bus_for_each_dev(const struct bus_type *bus, struct device *start,
-		     void *data, int (*fn)(struct device *, void *))
+// us_for_each_dev()函数的作用是遍历指定总线上的所有设备，并对每个设备执行指定的函数 fn。fn 要执行的回调函数为 driver_attach()函数
+int bus_for_each_dev(const struct bus_type *bus, struct device *start,void *data, int (*fn)(struct device *, void *))
 {
-	struct subsys_private *sp = bus_to_subsys(bus);
-	struct klist_iter i;
-	struct device *dev;
+	struct subsys_private *sp = bus_to_subsys(bus);// 检查总线及其私有数据有效性
+	struct klist_iter i; //定义链表迭代器，用于遍历设备列表
+	struct device *dev; //存储当前遍历到的设备指针
 	int error = 0;
 
 	if (!sp)
 		return -EINVAL;
-
-	klist_iter_init_node(&sp->klist_devices, &i,
-			     (start ? &start->p->knode_bus : NULL));
+	// 初始化设备链表迭代器
+	klist_iter_init_node(&sp->klist_devices, &i,(start ? &start->p->knode_bus : NULL));
+	// 遍历设备列表
 	while (!error && (dev = next_device(&i)))
-		error = fn(dev, data);
+		error = fn(dev, data); // 对当前设备执行 fn 回调函数
 	klist_iter_exit(&i);
 	subsys_put(sp);
 	return error;
@@ -513,7 +513,7 @@ int bus_add_device(struct device *dev)
 	error = sysfs_create_link(&dev->kobj, &sp->subsys.kobj, "subsystem");
 	if (error)
 		goto out_subsys;
-	// 将设备的节点添加到总线类型的设备列表中
+	// 将设备的节点添加到总线类型的设备列表中 
 	klist_add_tail(&dev->p->knode_bus, &sp->klist_devices);
 	return 0; // 返回 0 表示成功添加设备
 
@@ -534,13 +534,13 @@ out_put:
  */
 void bus_probe_device(struct device *dev)
 {
-	struct subsys_private *sp = bus_to_subsys(dev->bus);
-	struct subsys_interface *sif;
+	struct subsys_private *sp = bus_to_subsys(dev->bus); //子系统总线私有数据
+	struct subsys_interface *sif;//子系统接口指针
 
 	if (!sp)
 		return;
 
-	if (sp->drivers_autoprobe)
+	if (sp->drivers_autoprobe)//当启动自动探测时，触发 device_initial_probe 函数
 		device_initial_probe(dev);
 
 	mutex_lock(&sp->mutex);
@@ -653,6 +653,7 @@ static DRIVER_ATTR_WO(uevent);
  */
 int bus_add_driver(struct device_driver *drv)
 {
+	// 获取驱动所属的总线类型（bus_type）的指针
 	struct subsys_private *sp = bus_to_subsys(drv->bus);
 	struct driver_private *priv;
 	int error = 0;
@@ -665,24 +666,32 @@ int bus_add_driver(struct device_driver *drv)
 	 * the driver is removed from the bus
 	 */
 	pr_debug("bus: '%s': add driver %s\n", sp->bus->name, drv->name);
-
+	// 分配并初始化驱动程序私有数据
 	priv = kzalloc(sizeof(*priv), GFP_KERNEL);
 	if (!priv) {
 		error = -ENOMEM;
 		goto out_put_bus;
 	}
+	// 初始化驱动的设备链表
 	klist_init(&priv->klist_devices, NULL, NULL);
+	// 私有数据指向驱动结构体
 	priv->driver = drv;
+	// 驱动结构体保存私有数据指针
 	drv->p = priv;
+	// 设置驱动内核对象 kobject 的归属集合 kset
 	priv->kobj.kset = sp->drivers_kset;
-	error = kobject_init_and_add(&priv->kobj, &driver_ktype, NULL,
-				     "%s", drv->name);
+	// 初始化并添加驱动程序的内核对象
+	error = kobject_init_and_add(&priv->kobj, &driver_ktype, NULL,"%s", drv->name);
 	if (error)
 		goto out_unregister;
-
+	// 将驱动程序添加到总线的驱动程序列表,完成总线对驱动的管理绑定
+	// 将驱动程序添加到总线的驱动程序列表
 	klist_add_tail(&priv->knode_bus, &sp->klist_drivers);
+	// 决定是否自动触发驱动和设备匹配 
 	if (sp->drivers_autoprobe) {
-		error = driver_attach(drv);
+		// driver_attach()函数遍历总线上的所有设备 尝试与当前驱动匹配
+		// drivers_autoprobe 标志位也可以在用户空间通过属性文件 drivers_autoprobe 来控制
+		error = driver_attach(drv);//若匹配成功，调用驱动的 probe 函数初始化设备
 		if (error)
 			goto out_del_list;
 	}

@@ -223,34 +223,36 @@ int driver_register(struct device_driver *drv)
 {
 	int ret;
 	struct device_driver *other;
-
+	//步骤一：检查总线是否已初始化
 	if (!bus_is_registered(drv->bus)) {
 		pr_err("Driver '%s' was unable to register with bus_type '%s' because the bus was not initialized.\n",
 			   drv->name, drv->bus->name);
 		return -EINVAL;
 	}
-
+	//步骤二：检查驱动方法的兼容性
 	if ((drv->bus->probe && drv->probe) ||
 	    (drv->bus->remove && drv->remove) ||
 	    (drv->bus->shutdown && drv->shutdown))
 		pr_warn("Driver '%s' needs updating - please use "
 			"bus_type methods\n", drv->name);
-
+	//步骤三：检查驱动是否重复注册
 	other = driver_find(drv->name, drv->bus);
 	if (other) {
 		pr_err("Error: Driver '%s' is already registered, "
 			"aborting...\n", drv->name);
 		return -EBUSY;
 	}
-
+	//步骤四：将驱动添加到总线，这是核心操作 此函数将驱动添加到总线上
 	ret = bus_add_driver(drv);
 	if (ret)
 		return ret;
+	//步骤五：添加驱动的属性组
 	ret = driver_add_groups(drv, drv->groups);
 	if (ret) {
 		bus_remove_driver(drv);
 		return ret;
 	}
+	//步骤六：发送内核对象事件，通知驱动程序添加成功
 	kobject_uevent(&drv->p->kobj, KOBJ_ADD);
 	deferred_probe_extend_timeout();
 

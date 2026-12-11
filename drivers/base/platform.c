@@ -731,7 +731,7 @@ int platform_device_add(struct platform_device *pdev)
 		 dev_name(dev->parent));
 	// 骤五调用 device_add()函数将设备添加到内核设备模型中
 	// 通用设备注册
-	ret = device_add(dev);
+	ret = device_add(dev);//在内核设备模型中注册设备
 	if (ret)
 		goto failed;
 
@@ -792,9 +792,9 @@ EXPORT_SYMBOL_GPL(platform_device_del);
  */
 int platform_device_register(struct platform_device *pdev)
 {
-	device_initialize(&pdev->dev);
-	setup_pdev_dma_masks(pdev);
-	return platform_device_add(pdev);
+	device_initialize(&pdev->dev); // 初始化设备的通用属性
+	setup_pdev_dma_masks(pdev);// 绑定到 platform 总线
+	return platform_device_add(pdev);// 将设备添加到总线
 }
 EXPORT_SYMBOL_GPL(platform_device_register);
 
@@ -880,7 +880,7 @@ int __platform_driver_register(struct platform_driver *drv,
 				struct module *owner)
 {
 	drv->driver.owner = owner;
-	drv->driver.bus = &platform_bus_type;
+	drv->driver.bus = &platform_bus_type;//绑定驱动到 platform 总线
 
 	return driver_register(&drv->driver);
 }
@@ -1404,7 +1404,9 @@ static int platform_uevent(const struct device *dev, struct kobj_uevent_env *env
 
 static int platform_probe(struct device *_dev)
 {
+	// 将传递给驱动程序的设备指针转换为 platform_driver 结构体指
 	struct platform_driver *drv = to_platform_driver(_dev->driver);
+	// 将传递给驱动程序的设备指针转换为 platform_device 结构体指针
 	struct platform_device *dev = to_platform_device(_dev);
 	int ret;
 
@@ -1417,18 +1419,19 @@ static int platform_probe(struct device *_dev)
 	 */
 	if (unlikely(drv->probe == platform_probe_fail))
 		return -ENXIO;
-
+	// 设置时钟默认设置
 	ret = of_clk_set_defaults(_dev->of_node, false);
 	if (ret < 0)
 		return ret;
-
+	// 将设备附加到电源域
 	ret = dev_pm_domain_attach(_dev, true);
 	if (ret)
 		goto out;
-
+	// 如果驱动有 probe 函数，则调用它
 	if (drv->probe) {
 		ret = drv->probe(dev);
 		if (ret)
+			//如果 probe 函数返回错误，则解除设备的电源域
 			dev_pm_domain_detach(_dev, true);
 	}
 
