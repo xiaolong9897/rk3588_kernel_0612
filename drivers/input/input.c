@@ -967,22 +967,23 @@ EXPORT_SYMBOL(input_set_keycode);
 bool input_match_device_id(const struct input_dev *dev,
 			   const struct input_device_id *id)
 {
+	// 检查设备的总线类型是否匹配
 	if (id->flags & INPUT_DEVICE_ID_MATCH_BUS)
 		if (id->bustype != dev->id.bustype)
 			return false;
-
+	// 检查设备的厂商 ID 是否匹配
 	if (id->flags & INPUT_DEVICE_ID_MATCH_VENDOR)
 		if (id->vendor != dev->id.vendor)
 			return false;
-
+	// 检查设备的产品 ID 是否匹配
 	if (id->flags & INPUT_DEVICE_ID_MATCH_PRODUCT)
 		if (id->product != dev->id.product)
 			return false;
-
+	// 检查设备的版本号是否匹配
 	if (id->flags & INPUT_DEVICE_ID_MATCH_VERSION)
 		if (id->version != dev->id.version)
 			return false;
-
+	// 检查设备的事件位图是否是给定 ID 的子集
 	if (!bitmap_subset(id->evbit, dev->evbit, EV_MAX) ||
 	    !bitmap_subset(id->keybit, dev->keybit, KEY_MAX) ||
 	    !bitmap_subset(id->relbit, dev->relbit, REL_MAX) ||
@@ -995,7 +996,7 @@ bool input_match_device_id(const struct input_dev *dev,
 	    !bitmap_subset(id->propbit, dev->propbit, INPUT_PROP_MAX)) {
 		return false;
 	}
-
+	// 所有匹配条件都满足，返回 true
 	return true;
 }
 EXPORT_SYMBOL(input_match_device_id);
@@ -1004,10 +1005,12 @@ static const struct input_device_id *input_match_device(struct input_handler *ha
 							struct input_dev *dev)
 {
 	const struct input_device_id *id;
-
+	// 遍历处理程序的输入设备 ID 表，直到找到匹配的 ID 或遍历完所有 ID 为止
 	for (id = handler->id_table; id->flags || id->driver_info; id++) {
+		// 使用输入设备 ID 匹配函数判断给定的输入设备是否与当前 ID 匹配
 		if (input_match_device_id(dev, id) &&
 		    (!handler->match || handler->match(handler, dev))) {
+				// 如果输入设备与ID匹配,并且处理程序的匹配函数返回true(或者没有匹配函数)，则返回该ID
 			return id;
 		}
 	}
@@ -1019,11 +1022,11 @@ static int input_attach_handler(struct input_dev *dev, struct input_handler *han
 {
 	const struct input_device_id *id;
 	int error;
-
+	// 步骤一：调用 handler 的 match 函数检查匹配
 	id = input_match_device(handler, dev);
 	if (!id)
 		return -ENODEV;
-
+	// 步骤二：匹配成功，调用 handler 的 connect 函数建立连接
 	error = handler->connect(handler, dev, id);
 	if (error && error != -ENODEV)
 		pr_err("failed to attach handler %s to device %s, error: %d\n",
@@ -1283,16 +1286,16 @@ static const struct proc_ops input_handlers_proc_ops = {
 static int __init input_proc_init(void)
 {
 	struct proc_dir_entry *entry;
-
+	///proc/bus/input
 	proc_bus_input_dir = proc_mkdir("bus/input", NULL);
 	if (!proc_bus_input_dir)
 		return -ENOMEM;
-
+	//proc/bus
 	entry = proc_create("devices", 0, proc_bus_input_dir,
 			    &input_devices_proc_ops);
 	if (!entry)
 		goto fail1;
-
+	//proc/bus
 	entry = proc_create("handlers", 0, proc_bus_input_dir,
 			    &input_handlers_proc_ops);
 	if (!entry)
@@ -2401,9 +2404,9 @@ static int input_device_tune_vals(struct input_dev *dev)
  */
 int input_register_device(struct input_dev *dev)
 {
-	struct input_devres *devres = NULL;
-	struct input_handler *handler;
-	const char *path;
+	struct input_devres *devres = NULL; // 输入设备资源结构体指针
+	struct input_handler *handler; // 输入处理程序指针
+	const char *path; // 设备路径字符串指针
 	int error;
 
 	if (test_bit(EV_ABS, dev->evbit) && !dev->absinfo) {
@@ -2463,9 +2466,9 @@ int input_register_device(struct input_dev *dev)
 	error = mutex_lock_interruptible(&input_mutex);
 	if (error)
 		goto err_device_del;
-
+	//将设备添加到全局设备链表	
 	list_add_tail(&dev->node, &input_dev_list);
-
+	//遍历所有已注册的 handler，尝试匹配
 	list_for_each_entry(handler, &input_handler_list, node)
 		input_attach_handler(dev, handler);
 

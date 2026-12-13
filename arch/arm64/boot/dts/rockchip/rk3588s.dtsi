@@ -3772,10 +3772,10 @@
 		interrupts = <GIC_SPI 344 IRQ_TYPE_LEVEL_HIGH>;
 		#pwm-cells = <3>;
 		pinctrl-names = "active";
-		pinctrl-0 = <&pwm0m0_pins>;
+		pinctrl-0 = <&pwm0m1_pins>;
 		clocks = <&cru CLK_PMU1PWM>, <&cru PCLK_PMU1PWM>;
 		clock-names = "pwm", "pclk";
-		status = "disabled";
+		status = "okay";
 	};
 
 	pwm1: pwm@fd8b0010 {
@@ -7429,7 +7429,7 @@
 		reg-io-width = <4>;
 		dmas = <&dmac1 9>, <&dmac1 10>;
 		pinctrl-names = "default";
-		pinctrl-0 = <&uart4m1_xfer>;
+		pinctrl-0 = <&uart4m0_xfer>;
 		status = "disabled";
 	};
 

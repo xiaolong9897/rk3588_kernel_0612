@@ -428,9 +428,9 @@ typedef u64 __bitwise upf_t;
 typedef unsigned int __bitwise upstat_t;
 
 struct uart_port {
-	spinlock_t		lock;			/* port lock */
-	unsigned long		iobase;			/* in/out[bwl] */
-	unsigned char __iomem	*membase;		/* read/write[bwl] */
+	spinlock_t		lock;			/* port lock *//* port lock */
+	unsigned long		iobase;			/* in/out[bwl] *//* io 端口基地址（物理） */
+	unsigned char __iomem	*membase;		/* read/write[bwl] *//* io 内存基地址（虚拟） */
 	unsigned int		(*serial_in)(struct uart_port *, int);
 	void			(*serial_out)(struct uart_port *, int, int);
 	void			(*set_termios)(struct uart_port *,
@@ -462,14 +462,14 @@ struct uart_port {
 						  struct serial_iso7816 *iso7816);
 	unsigned int		ctrl_id;		/* optional serial core controller id */
 	unsigned int		port_id;		/* optional serial core port id */
-	unsigned int		irq;			/* irq number */
+	unsigned int		irq;			/* irq number *//* 中断号 */
 	unsigned long		irqflags;		/* irq flags  */
-	unsigned int		uartclk;		/* base uart clock */
-	unsigned int		fifosize;		/* tx fifo size */
-	unsigned char		x_char;			/* xon/xoff char */
-	unsigned char		regshift;		/* reg offset shift */
+	unsigned int		uartclk;		/* base uart clock *//* 串口时钟 */
+	unsigned int		fifosize;		/* tx fifo size *//* 串口缓冲区大小 */
+	unsigned char		x_char;			/* xon/xoff char *//* xon/xoff char */
+	unsigned char		regshift;		/* reg offset shift *//* 寄存器位移 */
 
-	unsigned char		iotype;			/* io access style */
+	unsigned char		iotype;			/* io access style *//* IO 访问方式 */
 
 #define UPIO_UNKNOWN		((unsigned char)~0U)	/* UCHAR_MAX */
 #define UPIO_PORT		(SERIAL_IO_PORT)	/* 8b I/O port access */
@@ -486,12 +486,12 @@ struct uart_port {
 	/* internal quirks must be updated while holding port mutex */
 #define UPQ_NO_TXEN_TEST	BIT(0)
 
-	unsigned int		read_status_mask;	/* driver specific */
-	unsigned int		ignore_status_mask;	/* driver specific */
-	struct uart_state	*state;			/* pointer to parent state */
-	struct uart_icount	icount;			/* statistics */
+	unsigned int		read_status_mask;	/* driver specific *//* 关心 Rx error status */
+	unsigned int		ignore_status_mask;	/* driver specific *//* 忽略 Rx error status */
+	struct uart_state	*state;			/* pointer to parent state *//* pointer to parent state */
+	struct uart_icount	icount;			/* statistics *//* 串口信息计数器 */
 
-	struct console		*cons;			/* struct console, if any */
+	struct console		*cons;			/* struct console, if any *//* struct console, if any */
 	/* flags must be updated while holding port mutex */
 	upf_t			flags;
 
@@ -561,9 +561,9 @@ struct uart_port {
 #define UPSTAT_SYNC_FIFO	((__force upstat_t) (1 << 5))
 
 	bool			hw_stopped;		/* sw-assisted CTS flow state */
-	unsigned int		mctrl;			/* current modem ctrl settings */
+	unsigned int		mctrl;			/* current modem ctrl settings *//* 当前的 Moden 设置 */
 	unsigned int		frame_time;		/* frame timing in ns */
-	unsigned int		type;			/* port type */
+	unsigned int		type;			/* port type *//* 端口类型 */
 	const struct uart_ops	*ops;
 	unsigned int		custom_divisor;
 	unsigned int		line;			/* port index */
@@ -808,13 +808,13 @@ enum uart_pm_state {
  * This is the state information which is persistent across opens.
  */
 struct uart_state {
-	struct tty_port		port;
+	struct tty_port		port;// tty 端口结构体
 
-	enum uart_pm_state	pm_state;
+	enum uart_pm_state	pm_state;//UART 电源管理状态
 
-	atomic_t		refcount;
-	wait_queue_head_t	remove_wait;
-	struct uart_port	*uart_port;
+	atomic_t		refcount;//引用计数
+	wait_queue_head_t	remove_wait; //等待队列头用于移除操作
+	struct uart_port	*uart_port;//UART 端口结构体指针
 };
 
 #define UART_XMIT_SIZE	PAGE_SIZE
@@ -867,20 +867,20 @@ struct module;
 struct tty_driver;
 
 struct uart_driver {
-	struct module		*owner;
-	const char		*driver_name;
-	const char		*dev_name;
-	int			 major;
-	int			 minor;
-	int			 nr;
-	struct console		*cons;
+	struct module		*owner; // 模块所有者
+	const char		*driver_name; // 驱动程序名称
+	const char		*dev_name;// 设备名称
+	int			 major;// 设备分配的主设备号
+	int			 minor;// 设备分配的次设备号
+	int			 nr;// 设备的唯一标识符
+	struct console		*cons;// 控制台的指针
 
 	/*
 	 * these are private; the low level driver should not
 	 * touch these; they should be initialised to NULL
 	 */
-	struct uart_state	*state;
-	struct tty_driver	*tty_driver;
+	struct uart_state	*state;// 指向 UART 驱动程序状态的指针
+	struct tty_driver	*tty_driver;// 指向 TTY 驱动程序的指针
 };
 
 void uart_write_wakeup(struct uart_port *port);

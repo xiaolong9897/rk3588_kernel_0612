@@ -359,16 +359,13 @@ struct input_handle {
 
 	int open;
 	const char *name;
-
-	struct input_dev *dev;
-	struct input_handler *handler;
-
+	struct input_dev *dev;//关联的设备
+	struct input_handler *handler;//关联的事件处理方法
 	unsigned int (*handle_events)(struct input_handle *handle,
 				      struct input_value *vals,
 				      unsigned int count);
-
-	struct list_head	d_node;
-	struct list_head	h_node;
+	struct list_head	d_node; //记录匹配上的 input_dev 结构体
+	struct list_head	h_node; //记录 handler 结构体
 };
 
 struct input_dev __must_check *input_allocate_device(void);

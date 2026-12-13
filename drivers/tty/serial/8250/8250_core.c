@@ -523,12 +523,12 @@ console_initcall(univ8250_console_init);
 #endif
 
 struct uart_driver serial8250_reg = {
-	.owner			= THIS_MODULE,
-	.driver_name		= "serial",
-	.dev_name		= "ttyS",
+	.owner			= THIS_MODULE, //驱动名称
+	.driver_name		= "serial", //设备节点前缀（/dev/ttyS*）
+	.dev_name		= "ttyS", //主设备号
 	.major			= TTY_MAJOR,
-	.minor			= 64,
-	.cons			= SERIAL8250_CONSOLE,
+	.minor			= 64, //次设备号起始值
+	.cons			= SERIAL8250_CONSOLE, //支持的串口数量
 };
 
 /*
